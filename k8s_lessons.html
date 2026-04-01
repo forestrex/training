@@ -1,0 +1,3238 @@
+
+<!-- ================= LESSON 1 ================= -->
+<div class="lesson" id="lesson-1">
+<h2>第一课：K8S 是什么？</h2>
+<p style="color:var(--text2)">餐厅比喻、传统/VM/容器对比、K8S 七大核心能力</p>
+
+
+<h3>1. 先讲一个故事 — 餐厅比喻</h3>
+<p>想象你开了一家餐厅：</p>
+<table>
+  <tr><th>阶段</th><th>做法</th><th>对应技术</th></tr>
+  <tr><td>初创期</td><td>你一个人又做菜又端盘子</td><td>一台服务器跑所有程序</td></tr>
+  <tr><td>发展期</td><td>雇了几个厨师，但你亲自安排谁做什么菜</td><td>手动管理多台服务器</td></tr>
+  <tr><td>连锁期</td><td>雇了一个<strong>总经理</strong>，他自动调度所有厨师</td><td><strong>Kubernetes (K8S)</strong></td></tr>
+</table>
+<div class="callout">
+  <strong>Kubernetes（K8S）就是那个"总经理"</strong>，它帮你自动管理成百上千个容器化应用。<br>
+  K8S 名字由来：Kubernetes 首字母 K 和尾字母 s 之间有 8 个字母，所以简称 K8S。
+</div>
+
+<h3>2. 在 K8S 之前：传统 / VM / 容器 对比</h3>
+<div class="diagram">
+<span class="hl3">传统部署</span>            <span class="hl2">虚拟机部署</span>           <span class="hl">容器部署</span>
+┌──────────┐    ┌──────────┐     ┌──────────┐
+│ App A    │    │ VM1: AppA│     │ 容器A    │
+│ App B    │    │ VM2: AppB│     │ 容器B    │
+│ App C    │    │ VM3: AppC│     │ 容器C    │
+│──────────│    │──────────│     │──────────│
+│ 一个 OS  │    │ 各自 OS  │     │ 共享 OS  │
+│ 一台机器 │    │ 资源浪费 │     │ 轻量快速 │
+└──────────┘    └──────────┘     └──────────┘
+</div>
+<table>
+  <tr><th>对比项</th><th>传统部署</th><th>虚拟机</th><th>容器</th></tr>
+  <tr><td>隔离性</td><td>无</td><td>强（独立OS）</td><td>进程级隔离</td></tr>
+  <tr><td>启动速度</td><td>分钟</td><td>分钟</td><td><strong>秒级</strong></td></tr>
+  <tr><td>资源占用</td><td>—</td><td>GB级</td><td><strong>MB级</strong></td></tr>
+  <tr><td>环境一致性</td><td>差</td><td>一般</td><td><strong>完全一致</strong></td></tr>
+</table>
+<p><strong>Docker 容器</strong>解决了"我的电脑上能跑，你的不行"的问题：把应用 + 依赖 + 配置打包成一个<strong>镜像</strong>，运行起来就是<strong>容器</strong>。</p>
+
+<h3>3. 那为什么还需要 K8S？</h3>
+<p>当你只有 1~2 个容器时，<code>docker run</code> 就够了。但当你有<strong>几十、几百个容器</strong>时：</p>
+<table>
+  <tr><th>问题</th><th>举例</th></tr>
+  <tr><td>容器挂了怎么办？</td><td>凌晨3点一个容器崩溃了，谁来重启？</td></tr>
+  <tr><td>流量突增怎么办？</td><td>双十一来了，需要从3个实例扩到30个</td></tr>
+  <tr><td>怎么分配到不同机器？</td><td>50个容器，10台机器，谁跑在哪？</td></tr>
+  <tr><td>怎么更新不停机？</td><td>新版本上线，用户不能感知到中断</td></tr>
+  <tr><td>容器之间怎么通信？</td><td>A 服务怎么找到 B 服务的地址？</td></tr>
+</table>
+<p><strong>K8S 就是来解决这些问题的！</strong></p>
+
+<h3>4. K8S 核心能力一览</h3>
+<div class="diagram">
+┌─────────────────────────────────────────────┐
+│          <span class="hl">Kubernetes 七大核心能力</span>             │
+├─────────────────────────────────────────────┤
+│                                             │
+│  ① <span class="hl2">自动调度</span>    容器放到哪台机器？K8S 决定   │
+│                                             │
+│  ② <span class="hl2">自愈能力</span>    容器挂了？自动重启/替换      │
+│                                             │
+│  ③ <span class="hl2">弹性伸缩</span>    流量大了自动扩容，小了缩容   │
+│                                             │
+│  ④ <span class="hl2">滚动更新</span>    新版本逐步替换旧版本         │
+│                                             │
+│  ⑤ <span class="hl2">服务发现</span>    容器之间自动找到彼此         │
+│                                             │
+│  ⑥ <span class="hl2">配置管理</span>    密码、配置统一管理           │
+│                                             │
+│  ⑦ <span class="hl2">存储编排</span>    自动挂载云存储 / 本地存储    │
+│                                             │
+└─────────────────────────────────────────────┘
+</div>
+
+<h3>5. 一句话总结</h3>
+<div class="callout">
+  <strong>Docker 是快递箱</strong>（打包应用），<strong>K8S 是快递公司的调度系统</strong>（管理所有箱子的运输、分配、监控）。
+</div>
+
+<h3>模拟终端：体验 K8S 命令</h3>
+<div class="sim-panel">
+  <div class="sim-title">K8S 模拟终端 — 点击按钮执行命令</div>
+  <div class="terminal" id="term-1"></div>
+  <div class="sim-controls">
+    <button class="sim-btn" onclick="simCmd(1, 0)">kubectl apply -f deployment.yaml</button>
+    <button class="sim-btn" onclick="simCmd(1, 1)">kubectl get pods</button>
+    <button class="sim-btn" onclick="simCmd(1, 2)">kubectl apply -f service.yaml</button>
+    <button class="sim-btn" onclick="simCmd(1, 3)">kubectl get svc</button>
+    <button class="sim-btn" onclick="simCmd(1, 4)">kubectl describe deployment</button>
+  </div>
+</div>
+
+
+<div class="quiz-section" id="quiz-1">
+  <h3>课后测验</h3>
+  <div id="quiz-container-1"></div>
+  <button class="quiz-btn" id="quiz-submit-1" onclick="submitQuiz(1)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-1"></div>
+</div>
+
+
+
+<div class="nav-buttons">
+  <span></span>
+  <button class="nav-btn primary" onclick="goToLesson(2)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 2 ================= -->
+<div class="lesson" id="lesson-2">
+<h2>第二课：Pod / Node / Cluster</h2>
+<p style="color:var(--text2)">全景架构图、Pod 概念、Master 四组件、Worker 组件</p>
+
+
+<h3>1. K8S 全景架构图</h3>
+<div class="diagram">
+                    <span class="hl">Kubernetes Cluster</span>
+┌──────────────────────────────────────────────────────┐
+│                                                      │
+│  ┌─── <span class="hl2">Master Node (控制平面)</span> ───────────────────┐  │
+│  │                                                │  │
+│  │  ┌───────────┐  ┌───────────┐  ┌───────────┐  │  │
+│  │  │ API Server│  │ Scheduler │  │Controller  │  │  │
+│  │  │ (入口大门) │  │ (调度员)  │  │ Manager   │  │  │
+│  │  └───────────┘  └───────────┘  │ (巡查员)  │  │  │
+│  │  ┌───────────┐                 └───────────┘  │  │
+│  │  │   etcd    │                                │  │
+│  │  │ (数据库)  │                                │  │
+│  │  └───────────┘                                │  │
+│  └────────────────────────────────────────────────┘  │
+│                                                      │
+│  ┌─── <span class="hl3">Worker Node 1</span> ──┐  ┌─── <span class="hl3">Worker Node 2</span> ──┐  │
+│  │ ┌Pod─┐ ┌Pod─┐    │  │ ┌Pod─┐ ┌Pod─┐    │  │
+│  │ │ C1 │ │ C2 │    │  │ │ C3 │ │ C4 │    │  │
+│  │ └────┘ └────┘    │  │ └────┘ └────┘    │  │
+│  │ kubelet kube-proxy│  │ kubelet kube-proxy│  │
+│  └───────────────────┘  └───────────────────┘  │
+└──────────────────────────────────────────────────────┘
+</div>
+
+<h3>2. Pod — 最小部署单元</h3>
+<p>Pod 是 K8S 中<strong>最小的部署单元</strong>。一个 Pod 可以包含一个或多个紧密协作的容器。</p>
+<div class="diagram">
+  ┌────── Pod ──────────────────┐
+  │                             │
+  │  ┌──────────┐ ┌──────────┐ │
+  │  │ Container│ │ Container│ │    ← 共享网络（localhost 互通）
+  │  │   App    │ │  Sidecar │ │    ← 共享存储卷
+  │  └──────────┘ └──────────┘ │    ← 共同调度到一个 Node
+  │                             │
+  │  共享 IP: 10.244.1.5        │
+  └─────────────────────────────┘
+</div>
+<div class="callout">
+  <strong>Pod 核心特点：</strong><br>
+  • 共享网络命名空间 — 容器之间通过 <code>localhost</code> 通信<br>
+  • 共享存储卷 — 容器可以挂载同一个 Volume<br>
+  • 共同生命周期 — 同生共死，一起调度
+</div>
+
+<h3>3. Node — 集群中的工作机器</h3>
+<h4>Master Node（控制平面）四大组件</h4>
+<table>
+  <tr><th>组件</th><th>作用</th><th>类比</th></tr>
+  <tr><td><code>API Server</code></td><td>集群的统一入口，所有操作都经过它</td><td>公司前台</td></tr>
+  <tr><td><code>Scheduler</code></td><td>决定新 Pod 放到哪个 Node</td><td>调度员</td></tr>
+  <tr><td><code>Controller Manager</code></td><td>确保实际状态 = 期望状态（自愈核心）</td><td>巡查员</td></tr>
+  <tr><td><code>etcd</code></td><td>分布式 KV 数据库，存储所有集群状态</td><td>公司档案库</td></tr>
+</table>
+
+<h4>Worker Node 两大组件</h4>
+<table>
+  <tr><th>组件</th><th>作用</th><th>类比</th></tr>
+  <tr><td><code>kubelet</code></td><td>管理 Pod 生命周期，向 API Server 汇报</td><td>每栋楼的物业管家</td></tr>
+  <tr><td><code>kube-proxy</code></td><td>维护网络规则，实现 Service 的负载均衡</td><td>楼内的网络交换机</td></tr>
+</table>
+
+<h3>4. Cluster — 集群</h3>
+<p>一个 <strong>Cluster</strong> = 一组 Master + Worker 节点，共同组成一个逻辑上的整体。</p>
+<div class="callout">
+  <strong>记住包含关系：</strong><code>Cluster &gt; Node &gt; Pod &gt; Container</code>
+</div>
+
+<h3>模拟终端：查看集群状态</h3>
+<div class="sim-panel">
+  <div class="sim-title">K8S 模拟终端 — 点击按钮执行命令</div>
+  <div class="terminal" id="term-2"></div>
+  <div class="sim-controls">
+    <button class="sim-btn" onclick="simCmd(2, 0)">kubectl get nodes</button>
+    <button class="sim-btn" onclick="simCmd(2, 1)">kubectl describe node worker-01</button>
+    <button class="sim-btn" onclick="simCmd(2, 2)">kubectl top nodes</button>
+  </div>
+</div>
+
+
+<div class="quiz-section" id="quiz-2">
+  <h3>课后测验</h3>
+  <div id="quiz-container-2"></div>
+  <button class="quiz-btn" id="quiz-submit-2" onclick="submitQuiz(2)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-2"></div>
+</div>
+
+
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(1)">&larr; 上一课</button>
+  <button class="nav-btn primary" onclick="goToLesson(3)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 3 ================= -->
+<div class="lesson" id="lesson-3">
+<h2>第三课：Deployment / Service / Namespace</h2>
+<p style="color:var(--text2)">为什么不直接创建 Pod、声明式管理、固定入口、逻辑隔离</p>
+
+
+<h3>1. 为什么不直接创建 Pod？</h3>
+<div class="diagram">
+直接创建 Pod：                  通过 Deployment 创建：
+┌──────┐                       ┌──────────────┐
+│ Pod  │ ← 挂了就没了           │  Deployment  │ ← 控制器
+└──────┘   没人管               │  replicas: 3 │
+                               └──────┬───────┘
+                                ┌─────┼─────┐
+                               ┌┴┐  ┌┴┐  ┌┴┐
+                               │P│  │P│  │P│  ← 挂了自动重建
+                               └─┘  └─┘  └─┘
+</div>
+<div class="callout warn">
+  <strong>永远不要直接创建裸 Pod！</strong>裸 Pod 挂了没人帮你重建。使用 Deployment 可以确保：副本数维持、自动自愈、滚动更新。
+</div>
+
+<h3>2. Deployment — 声明式管理</h3>
+<p>Deployment 是最常用的<strong>工作负载控制器</strong>，用于管理<strong>无状态</strong>应用。</p>
+<table>
+  <tr><th>能力</th><th>说明</th></tr>
+  <tr><td>副本管理</td><td>维持指定数量的 Pod 副本 (<code>replicas</code>)</td></tr>
+  <tr><td>自愈</td><td>Pod 挂了自动重建</td></tr>
+  <tr><td>滚动更新</td><td>零停机升级镜像版本</td></tr>
+  <tr><td>回滚</td><td><code>kubectl rollout undo</code> 一键回到上一版本</td></tr>
+</table>
+<div class="diagram">
+Deployment 如何工作：
+
+  用户定义: replicas: 3, image: nginx:1.24
+       │
+       ▼
+  Deployment Controller <span class="hl">持续监控</span>
+       │
+       ├── 发现只有 2 个 Pod → <span class="hl2">自动创建 1 个</span>
+       ├── 发现有 4 个 Pod   → <span class="hl3">自动删除 1 个</span>
+       └── 镜像更新为 1.25   → <span class="hl">滚动替换</span>
+</div>
+
+<h3>3. Service — 固定入口 + 负载均衡</h3>
+<p>Pod 的 IP 是临时的（重建就变），Service 提供<strong>稳定的访问地址</strong>。</p>
+<div class="diagram">
+  客户端 ──→ <span class="hl">Service</span> (ClusterIP: 10.96.45.123)
+               │
+               ├──→ Pod-1 (10.244.1.5)
+               ├──→ Pod-2 (10.244.2.8)    ← 自动负载均衡
+               └──→ Pod-3 (10.244.3.12)
+</div>
+
+<h4>三种常用 Service 类型</h4>
+<table>
+  <tr><th>类型</th><th>访问范围</th><th>适用场景</th></tr>
+  <tr><td><code>ClusterIP</code>（默认）</td><td>仅集群内部</td><td>微服务间通信</td></tr>
+  <tr><td><code>NodePort</code></td><td>通过 Node IP:Port 外部访问</td><td>开发测试</td></tr>
+  <tr><td><code>LoadBalancer</code></td><td>云厂商自动分配外部 IP</td><td>生产环境对外暴露</td></tr>
+</table>
+
+<h3>4. Namespace — 逻辑隔离</h3>
+<p>Namespace 是 K8S 中的<strong>虚拟隔离空间</strong>，像一栋大楼的不同楼层。</p>
+<div class="diagram">
+  ┌─── Cluster ────────────────────────────────┐
+  │                                            │
+  │  ┌─ <span class="hl">NS: default</span> ─┐  ┌─ <span class="hl2">NS: dev</span> ────┐     │
+  │  │ my-web (Pod) │  │ my-web (Pod)│     │
+  │  │ my-web-svc   │  │ my-web-svc  │     │
+  │  └──────────────┘  └─────────────┘     │
+  │                                            │
+  │  ┌─ <span class="hl3">NS: prod</span> ───────────┐                │
+  │  │ my-web (Pod × 5)    │                │
+  │  │ my-web-svc           │                │
+  │  │ ResourceQuota: 8 CPU │                │
+  │  └──────────────────────┘                │
+  └────────────────────────────────────────────┘
+</div>
+<div class="callout">
+  <strong>Namespace 的好处：</strong><br>
+  • 不同环境(dev/staging/prod)使用同名资源<br>
+  • 配合 ResourceQuota 限制资源使用<br>
+  • 配合 RBAC 实现权限隔离
+</div>
+
+<h3>模拟终端：管理资源</h3>
+<div class="sim-panel">
+  <div class="sim-title">K8S 模拟终端 — 点击按钮执行命令</div>
+  <div class="terminal" id="term-3"></div>
+  <div class="sim-controls">
+    <button class="sim-btn" onclick="simCmd(3, 0)">kubectl get deployments</button>
+    <button class="sim-btn" onclick="simCmd(3, 1)">kubectl get svc</button>
+    <button class="sim-btn" onclick="simCmd(3, 2)">kubectl get namespaces</button>
+    <button class="sim-btn" onclick="simCmd(3, 3)">kubectl scale deploy/my-web --replicas=5</button>
+  </div>
+</div>
+
+
+<div class="quiz-section" id="quiz-3">
+  <h3>课后测验</h3>
+  <div id="quiz-container-3"></div>
+  <button class="quiz-btn" id="quiz-submit-3" onclick="submitQuiz(3)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-3"></div>
+</div>
+
+
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(2)">&larr; 上一课</button>
+  <button class="nav-btn primary" onclick="goToLesson(4)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 4 ================= -->
+<div class="lesson" id="lesson-4">
+<h2>第四课：YAML 实战</h2>
+<p style="color:var(--text2)">四大字段、逐行注释、kubectl 速查、Label/Selector、Probes</p>
+
+
+<h3>1. YAML 基础语法速览</h3>
+<p>YAML 是一种简洁的数据格式，K8S 用它来描述"期望状态"。记住三条核心规则：</p>
+<pre><code><span style="color:var(--text2)"># 规则1：缩进 = 层级关系（用空格，不要用 Tab！）</span>
+parent:
+  child: value
+
+<span style="color:var(--text2)"># 规则2：键值对 = 冒号后面跟空格</span>
+name: nginx
+replicas: 3
+
+<span style="color:var(--text2)"># 规则3：列表 = 短横线开头</span>
+fruits:
+  - apple
+  - banana</code></pre>
+
+<h3>2. K8S YAML 四大核心字段（A-K-M-S）</h3>
+<div class="diagram">
+┌──────────────────────────────────────────────┐
+│          K8S YAML 文件结构                     │
+├──────────────────────────────────────────────┤
+│                                              │
+│  <span class="hl">apiVersion:</span> apps/v1     ← 用哪个 API 版本？ │
+│                                              │
+│  <span class="hl">kind:</span> Deployment         ← 什么类型的资源？   │
+│                                              │
+│  <span class="hl2">metadata:</span>                ← 元数据（名字/标签）│
+│    name: my-app                              │
+│    labels:                                   │
+│      app: my-app                             │
+│                                              │
+│  <span class="hl3">spec:</span>                    ← 期望状态（核心！） │
+│    replicas: 3                               │
+│    template: ...                             │
+│                                              │
+└──────────────────────────────────────────────┘
+</div>
+<table>
+  <tr><th>字段</th><th>说明</th><th>常见值</th></tr>
+  <tr><td><code>apiVersion</code></td><td>API 版本</td><td>v1, apps/v1, networking.k8s.io/v1</td></tr>
+  <tr><td><code>kind</code></td><td>资源类型</td><td>Pod, Deployment, Service, ConfigMap</td></tr>
+  <tr><td><code>metadata</code></td><td>元数据</td><td>name, namespace, labels, annotations</td></tr>
+  <tr><td><code>spec</code></td><td>期望状态</td><td>因 kind 而异</td></tr>
+</table>
+
+<h3>3. Deployment YAML 逐行注释</h3>
+<pre><code><span style="color:var(--accent)">apiVersion:</span> apps/v1              <span style="color:var(--text2)"># Deployment 用 apps/v1</span>
+<span style="color:var(--accent)">kind:</span> Deployment                 <span style="color:var(--text2)"># 资源类型</span>
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> my-web                   <span style="color:var(--text2)"># Deployment 名称</span>
+  <span style="color:var(--accent)">labels:</span>
+    <span style="color:var(--accent)">app:</span> web                     <span style="color:var(--text2)"># 标签：用于关联 Service</span>
+<span style="color:var(--accent)">spec:</span>
+  <span style="color:var(--green)">replicas:</span> 3                    <span style="color:var(--text2)"># 期望 3 个 Pod 副本</span>
+  <span style="color:var(--green)">selector:</span>
+    <span style="color:var(--green)">matchLabels:</span>
+      <span style="color:var(--green)">app:</span> web                   <span style="color:var(--text2)"># 管理带有 app=web 标签的 Pod</span>
+  <span style="color:var(--orange)">template:</span>                      <span style="color:var(--text2)"># Pod 模板</span>
+    <span style="color:var(--orange)">metadata:</span>
+      <span style="color:var(--orange)">labels:</span>
+        <span style="color:var(--orange)">app:</span> web                 <span style="color:var(--text2)"># Pod 的标签（必须匹配 selector）</span>
+    <span style="color:var(--orange)">spec:</span>
+      <span style="color:var(--orange)">containers:</span>
+      - <span style="color:var(--orange)">name:</span> nginx
+        <span style="color:var(--orange)">image:</span> nginx:1.24        <span style="color:var(--text2)"># 容器镜像</span>
+        <span style="color:var(--orange)">ports:</span>
+        - <span style="color:var(--orange)">containerPort:</span> 80     <span style="color:var(--text2)"># 容器端口</span></code></pre>
+
+<h3>4. Service YAML</h3>
+<pre><code><span style="color:var(--accent)">apiVersion:</span> v1
+<span style="color:var(--accent)">kind:</span> Service
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> my-web-svc
+<span style="color:var(--accent)">spec:</span>
+  <span style="color:var(--green)">type:</span> ClusterIP               <span style="color:var(--text2)"># 默认类型，仅集群内访问</span>
+  <span style="color:var(--green)">selector:</span>
+    <span style="color:var(--green)">app:</span> web                    <span style="color:var(--text2)"># 匹配 app=web 的 Pod</span>
+  <span style="color:var(--green)">ports:</span>
+  - <span style="color:var(--green)">port:</span> 80                    <span style="color:var(--text2)"># Service 端口</span>
+    <span style="color:var(--green)">targetPort:</span> 80              <span style="color:var(--text2)"># 转发到 Pod 的端口</span></code></pre>
+
+<h3>5. kubectl 命令速查</h3>
+<table>
+  <tr><th>命令</th><th>作用</th></tr>
+  <tr><td><code>kubectl apply -f xxx.yaml</code></td><td>创建或更新资源</td></tr>
+  <tr><td><code>kubectl get pods/svc/deploy</code></td><td>查看资源列表</td></tr>
+  <tr><td><code>kubectl describe pod/xxx</code></td><td>查看详情</td></tr>
+  <tr><td><code>kubectl logs pod/xxx</code></td><td>查看日志</td></tr>
+  <tr><td><code>kubectl delete -f xxx.yaml</code></td><td>删除资源</td></tr>
+  <tr><td><code>kubectl exec -it pod/xxx -- sh</code></td><td>进入 Pod</td></tr>
+  <tr><td><code>kubectl rollout status deploy/xxx</code></td><td>查看滚动更新状态</td></tr>
+  <tr><td><code>kubectl rollout undo deploy/xxx</code></td><td>回滚</td></tr>
+</table>
+
+<h3>6. 滚动更新过程</h3>
+<div class="diagram">
+滚动更新 nginx:1.24 → nginx:1.25：
+
+<span class="hl3">旧 Pod (v1.24)</span>: ■ ■ ■           <span class="hl2">新 Pod (v1.25)</span>: □ □ □
+
+  Step 1:  ■ ■ ■ <span class="hl2">□</span>       ← 先创建一个新 Pod
+  Step 2:  ■ ■ <span class="hl2">□ □</span>       ← 新 Pod 就绪，停一个旧的
+  Step 3:  ■ <span class="hl2">□ □ □</span>       ← 继续替换
+  Step 4:  <span class="hl2">□ □ □</span>         ← 全部替换完成
+
+  全程用户无感知 — 零停机！</div>
+
+<h3>7. Label 与 Selector 深入</h3>
+<p>Label 是 K8S 的"万能胶水"，所有资源之间的关联都靠它。</p>
+<div class="diagram"><span class="hl">Label</span> 就是键值对标签，贴在任何资源上：
+
+  Pod:                      Service:
+  labels:                   selector:
+    app: web        ←匹配→    app: web
+    env: prod                  (找到所有 app=web 的 Pod)
+    version: v2
+
+  Deployment:
+  selector:
+    matchLabels:
+      app: web      ←匹配→  管理所有 app=web 的 Pod</div>
+<div class="callout tip">
+  <strong>最佳实践：</strong>推荐使用 <code>app.kubernetes.io/name</code>、<code>app.kubernetes.io/version</code>、<code>app.kubernetes.io/component</code> 等标准 Label。
+</div>
+
+<h3>8. 多容器 Pod 模式</h3>
+<h4>Init Container — 初始化容器</h4>
+<p>在主容器启动前运行，完成初始化工作：</p>
+<div class="diagram">Pod 启动顺序：
+
+  <span class="hl3">Init Container 1</span>  →  <span class="hl3">Init Container 2</span>  →  <span class="hl2">Main Container</span>
+  (等待DB就绪)       (下载配置文件)       (启动应用)
+
+  所有 Init Container <span class="hl3">按顺序运行</span>，全部成功后才启动主容器</div>
+<pre><code>spec:
+  <span style="color:var(--orange)">initContainers:</span>
+  - name: wait-for-db
+    image: busybox
+    command: ['sh', '-c', 'until nc -z db-svc 3306; do sleep 2; done']
+  <span style="color:var(--green)">containers:</span>
+  - name: app
+    image: my-app:v1</code></pre>
+
+<h4>Sidecar 模式 — 辅助容器</h4>
+<p>与主容器一起运行，提供辅助功能：</p>
+<div class="diagram">常见 Sidecar 场景：
+
+  ┌── Pod ──────────────────────────┐
+  │  ┌─────────┐  ┌──────────────┐  │
+  │  │ Web App │  │ Log Shipper  │  │  ← 日志收集
+  │  └─────────┘  └──────────────┘  │
+  │  ┌─────────┐  ┌──────────────┐  │
+  │  │   API   │  │ Envoy Proxy  │  │  ← Service Mesh
+  │  └─────────┘  └──────────────┘  │
+  └─────────────────────────────────┘</div>
+
+<h3>9. 资源请求与限制 (requests / limits)</h3>
+<pre><code>containers:
+- name: app
+  image: my-app:v1
+  <span style="color:var(--green)">resources:</span>
+    <span style="color:var(--accent)">requests:</span>       <span style="color:var(--text2)"># 最低保证 — Scheduler 按此分配 Node</span>
+      cpu: 250m      <span style="color:var(--text2)"># 0.25 核 (1000m = 1 核)</span>
+      memory: 128Mi  <span style="color:var(--text2)"># 128 MiB</span>
+    <span style="color:var(--orange)">limits:</span>         <span style="color:var(--text2)"># 最大上限 — 超过会被限制/杀死</span>
+      cpu: 500m
+      memory: 256Mi</code></pre>
+<table>
+  <tr><th>资源</th><th>超过 limits 会怎样？</th></tr>
+  <tr><td>CPU</td><td>被限流（throttle），变慢但不会被杀</td></tr>
+  <tr><td>内存</td><td>被 OOMKilled，Pod 重启</td></tr>
+</table>
+
+<h3>10. 健康检查 (Probes)</h3>
+<table>
+  <tr><th>探针类型</th><th>作用</th><th>失败后果</th></tr>
+  <tr><td><code>livenessProbe</code></td><td>应用是否还活着？</td><td>重启容器</td></tr>
+  <tr><td><code>readinessProbe</code></td><td>应用是否准备好接收流量？</td><td>从 Service 摘除</td></tr>
+  <tr><td><code>startupProbe</code></td><td>应用是否完成启动？</td><td>启动期间不检查 liveness</td></tr>
+</table>
+<pre><code>containers:
+- name: app
+  image: my-app:v1
+  <span style="color:var(--green)">livenessProbe:</span>
+    httpGet:
+      path: /healthz
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+  <span style="color:var(--accent)">readinessProbe:</span>
+    httpGet:
+      path: /ready
+      port: 8080
+    periodSeconds: 3</code></pre>
+<div class="diagram">探针检查方式（三选一）：
+
+  <span class="hl">httpGet</span>     访问 HTTP 端点，2xx/3xx = 健康
+  <span class="hl2">tcpSocket</span>   尝试 TCP 连接，连上 = 健康
+  <span class="hl3">exec</span>        执行命令，返回 0 = 健康</div>
+<div class="callout warn">
+  <strong>常见坑：</strong>没设 readinessProbe，滚动更新时新 Pod 还没启动完就接收流量，导致 502 错误！
+</div>
+
+
+<div class="quiz-section" id="quiz-4">
+  <h3>课后测验</h3>
+  <div id="quiz-container-4"></div>
+  <button class="quiz-btn" id="quiz-submit-4" onclick="submitQuiz(4)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-4"></div>
+</div>
+
+
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(3)">&larr; 上一课</button>
+  <button class="nav-btn primary" onclick="goToLesson(5)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 5 ================= -->
+<div class="lesson" id="lesson-5">
+<h2>第五课：网络与服务发现</h2>
+<p style="color:var(--text2)">网络三原则、Service 类型、DNS、Ingress、NetworkPolicy、Service Mesh</p>
+
+
+<h3>1. K8S 网络三大原则</h3>
+<div class="callout">
+  <strong>K8S 网络模型要求：</strong><br>
+  ① 每个 Pod 都有独立 IP，Pod 之间可以直接通信<br>
+  ② Pod 和 Service 之间可以直接通信<br>
+  ③ 不做 NAT（网络地址转换），Pod 看到的 IP 就是对方真实 IP
+</div>
+<table>
+  <tr><th>通信场景</th><th>方式</th></tr>
+  <tr><td>同 Pod 内容器</td><td><code>localhost</code></td></tr>
+  <tr><td>同 Node 不同 Pod</td><td>通过虚拟网桥（cbr0）</td></tr>
+  <tr><td>跨 Node 不同 Pod</td><td>通过 CNI 插件（Flannel/Calico/Cilium）</td></tr>
+  <tr><td>外部到 Pod</td><td>通过 Service / Ingress</td></tr>
+</table>
+
+<h3>2. 四种 Service 类型详解</h3>
+<table>
+  <tr><th>类型</th><th>访问方式</th><th>适用场景</th><th>示例</th></tr>
+  <tr><td><code>ClusterIP</code></td><td>仅集群内：<code>10.96.x.x:port</code></td><td>微服务间通信</td><td>后端 API 服务</td></tr>
+  <tr><td><code>NodePort</code></td><td>任意 Node IP：<code>NodeIP:30000-32767</code></td><td>开发/测试</td><td>临时对外暴露</td></tr>
+  <tr><td><code>LoadBalancer</code></td><td>云厂商分配外部 IP</td><td>生产对外</td><td>Web 前端</td></tr>
+  <tr><td><code>ExternalName</code></td><td>CNAME 指向外部域名</td><td>对接外部服务</td><td>外部数据库</td></tr>
+</table>
+<div class="diagram">
+四种 Service 的流量路径：
+
+  <span class="hl">ClusterIP</span>:    集群内 Pod → Service VIP → 后端 Pod
+  <span class="hl2">NodePort</span>:     外部 → NodeIP:30080 → Service → Pod
+  <span class="hl3">LoadBalancer</span>: 外部 → Cloud LB → NodePort → Service → Pod
+  ExternalName: Pod → Service → CNAME → external.db.com</div>
+
+<h3>3. DNS 服务发现</h3>
+<p>K8S 内置 DNS（CoreDNS），每个 Service 自动获得 DNS 名称：</p>
+<table>
+  <tr><th>场景</th><th>DNS 名称</th><th>示例</th></tr>
+  <tr><td>同 Namespace</td><td><code>&lt;svc-name&gt;</code></td><td><code>http://my-api</code></td></tr>
+  <tr><td>跨 Namespace</td><td><code>&lt;svc-name&gt;.&lt;ns&gt;</code></td><td><code>http://my-api.prod</code></td></tr>
+  <tr><td>FQDN</td><td><code>&lt;svc&gt;.&lt;ns&gt;.svc.cluster.local</code></td><td><code>my-api.prod.svc.cluster.local</code></td></tr>
+</table>
+<pre><code><span style="color:var(--text2)"># 在 Pod 内测试 DNS 解析</span>
+kubectl run dns-test --rm -it --image=busybox -- sh
+
+nslookup my-svc                                  <span style="color:var(--text2)"># 同 Namespace</span>
+nslookup my-svc.other-ns.svc.cluster.local       <span style="color:var(--text2)"># 跨 Namespace</span></code></pre>
+
+<h3>4. Ingress — 七层路由</h3>
+<p>Ingress 用一个入口管理多个 Service 的 HTTP/HTTPS 路由：</p>
+<div class="diagram">
+  用户请求
+     │
+     ▼
+  ┌─ <span class="hl">Ingress Controller</span> (Nginx/Traefik) ─┐
+  │                                        │
+  │  shop.com/          → <span class="hl2">web-svc</span>         │
+  │  shop.com/api       → <span class="hl3">api-svc</span>         │
+  │  admin.shop.com     → <span class="hl">admin-svc</span>       │
+  │                                        │
+  └────────────────────────────────────────┘
+</div>
+<pre><code><span style="color:var(--accent)">apiVersion:</span> networking.k8s.io/v1
+<span style="color:var(--accent)">kind:</span> Ingress
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> my-ingress
+<span style="color:var(--accent)">spec:</span>
+  <span style="color:var(--green)">rules:</span>
+  - <span style="color:var(--green)">host:</span> shop.com
+    <span style="color:var(--green)">http:</span>
+      <span style="color:var(--green)">paths:</span>
+      - <span style="color:var(--green)">path:</span> /
+        <span style="color:var(--green)">pathType:</span> Prefix
+        <span style="color:var(--green)">backend:</span>
+          <span style="color:var(--green)">service:</span>
+            <span style="color:var(--green)">name:</span> web-svc
+            <span style="color:var(--green)">port:</span>
+              <span style="color:var(--green)">number:</span> 80
+      - <span style="color:var(--green)">path:</span> /api
+        <span style="color:var(--green)">pathType:</span> Prefix
+        <span style="color:var(--green)">backend:</span>
+          <span style="color:var(--green)">service:</span>
+            <span style="color:var(--green)">name:</span> api-svc
+            <span style="color:var(--green)">port:</span>
+              <span style="color:var(--green)">number:</span> 8080</code></pre>
+
+<h3>5. Ingress TLS/HTTPS 配置</h3>
+<pre><code><span style="color:var(--accent)">apiVersion:</span> networking.k8s.io/v1
+<span style="color:var(--accent)">kind:</span> Ingress
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> my-ingress
+  <span style="color:var(--accent)">annotations:</span>
+    cert-manager.io/cluster-issuer: letsencrypt  <span style="color:var(--text2)"># 自动申请证书</span>
+<span style="color:var(--accent)">spec:</span>
+  <span style="color:var(--green)">tls:</span>
+  - <span style="color:var(--accent)">hosts:</span>
+    - example.com
+    <span style="color:var(--accent)">secretName:</span> example-tls   <span style="color:var(--text2)"># 证书存在 Secret 中</span>
+  <span style="color:var(--accent)">rules:</span>
+  - <span style="color:var(--accent)">host:</span> example.com
+    <span style="color:var(--accent)">http:</span>
+      <span style="color:var(--accent)">paths:</span>
+      - <span style="color:var(--accent)">path:</span> /
+        <span style="color:var(--accent)">pathType:</span> Prefix
+        <span style="color:var(--accent)">backend:</span>
+          <span style="color:var(--accent)">service:</span>
+            <span style="color:var(--accent)">name:</span> web-svc
+            <span style="color:var(--accent)">port:</span>
+              <span style="color:var(--accent)">number:</span> 80</code></pre>
+
+<h3>6. 完整流量路径图</h3>
+<div class="diagram">
+  <span class="hl">完整的外部 → Pod 流量路径</span>
+
+  用户浏览器
+      │
+      ▼
+  DNS 解析 (shop.com → 1.2.3.4)
+      │
+      ▼
+  云负载均衡器 (LoadBalancer)
+      │
+      ▼
+  Ingress Controller (Nginx Pod)
+      │  根据域名/路径匹配规则
+      ▼
+  Service (ClusterIP)
+      │  kube-proxy 负载均衡
+      ▼
+  Pod (应用容器)
+</div>
+
+<h3>7. NetworkPolicy — 网络防火墙</h3>
+<p>默认所有 Pod 互通。NetworkPolicy 可以限制谁能访问谁：</p>
+<pre><code><span style="color:var(--accent)">apiVersion:</span> networking.k8s.io/v1
+<span style="color:var(--accent)">kind:</span> NetworkPolicy
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> allow-frontend-only
+<span style="color:var(--accent)">spec:</span>
+  <span style="color:var(--green)">podSelector:</span>
+    <span style="color:var(--green)">matchLabels:</span>
+      <span style="color:var(--green)">app:</span> api            <span style="color:var(--text2)"># 对 api Pod 生效</span>
+  <span style="color:var(--green)">ingress:</span>
+  - <span style="color:var(--green)">from:</span>
+    - <span style="color:var(--green)">podSelector:</span>
+        <span style="color:var(--green)">matchLabels:</span>
+          <span style="color:var(--green)">app:</span> frontend    <span style="color:var(--text2)"># 只允许 frontend 访问</span></code></pre>
+
+<h3>8. Service Mesh 简介</h3>
+<p>当微服务数量变多，<strong>Service Mesh</strong>（服务网格）用 Sidecar 代理统一管理所有流量：</p>
+<div class="diagram">没有 Service Mesh：         有 Service Mesh（如 Istio）：
+
+  ┌───┐    ┌───┐            ┌───┬───┐    ┌───┬───┐
+  │ A │───▶│ B │            │ A │<span class="hl2">proxy</span>│───▶│<span class="hl2">proxy</span>│ B │
+  └───┘    └───┘            └───┴───┘    └───┴───┘
+  应用自己处理:                Sidecar 代理统一处理:
+  - 重试/超时/熔断            - 重试/超时/熔断
+  - mTLS 加密                - <span class="hl">mTLS 自动加密</span>
+  - 流量监控                 - <span class="hl">流量可观测</span></div>
+<table>
+  <tr><th>Service Mesh</th><th>特点</th></tr>
+  <tr><td>Istio</td><td>功能最全面，学习曲线陡峭</td></tr>
+  <tr><td>Linkerd</td><td>轻量简单，性能好</td></tr>
+  <tr><td>Cilium</td><td>基于 eBPF，无 Sidecar，性能最好</td></tr>
+</table>
+
+
+<div class="quiz-section" id="quiz-5">
+  <h3>课后测验</h3>
+  <div id="quiz-container-5"></div>
+  <button class="quiz-btn" id="quiz-submit-5" onclick="submitQuiz(5)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-5"></div>
+</div>
+
+
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(4)">&larr; 上一课</button>
+  <button class="nav-btn primary" onclick="goToLesson(6)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 6 ================= -->
+<div class="lesson" id="lesson-6">
+<h2>第六课：存储与配置管理</h2>
+<p style="color:var(--text2)">Volume、PV/PVC、StorageClass、ConfigMap、Secret、回收策略</p>
+
+
+<h3>1. 为什么需要持久化存储？</h3>
+<div class="diagram">
+  容器重启前:              容器重启后:
+  ┌──────────┐            ┌──────────┐
+  │ 容器     │            │ 容器     │
+  │ data.db  │ ← 有数据   │  (空的)  │ ← <span class="hl3">数据丢失！</span>
+  │ logs/    │            │          │
+  └──────────┘            └──────────┘
+</div>
+<div class="callout warn">
+  <strong>容器的文件系统是临时的！</strong>Pod 重启或重建后，容器内的数据全部丢失。需要<strong>外部存储</strong>来持久化。
+</div>
+
+<h3>2. Volume 基础类型</h3>
+<table>
+  <tr><th>类型</th><th>说明</th><th>生命周期</th><th>适用场景</th></tr>
+  <tr><td><code>emptyDir</code></td><td>Pod 内容器共享的临时目录</td><td>随 Pod 删除而删除</td><td>缓存、临时文件</td></tr>
+  <tr><td><code>hostPath</code></td><td>挂载 Node 上的目录</td><td>Node 存在即存在</td><td>开发测试（生产慎用）</td></tr>
+</table>
+<pre><code><span style="color:var(--text2)"># emptyDir 示例 — 容器间共享数据</span>
+spec:
+  <span style="color:var(--green)">volumes:</span>
+  - name: shared-data
+    <span style="color:var(--green)">emptyDir:</span> {}
+  containers:
+  - name: writer
+    volumeMounts:
+    - name: shared-data
+      mountPath: /data
+  - name: reader
+    volumeMounts:
+    - name: shared-data
+      mountPath: /data</code></pre>
+
+<h3>3. PV / PVC — 持久化存储</h3>
+<div class="diagram">
+  <span class="hl">PV (Persistent Volume)</span>          <span class="hl2">PVC (Persistent Volume Claim)</span>
+
+  管理员创建:                        用户创建:
+  ┌───────────────┐                ┌─────────────────┐
+  │ PV: pv-01     │                │ PVC: my-storage  │
+  │ 容量: 10Gi    │  ← <span class="hl3">自动绑定</span> →  │ 请求: 5Gi        │
+  │ 模式: RWO     │                │ 模式: RWO        │
+  │ NFS/EBS/...   │                └─────────────────┘
+  └───────────────┘                        │
+                                           ▼
+                                    Pod 挂载 PVC 使用
+</div>
+<pre><code><span style="color:var(--text2)"># PV — 管理员准备的存储</span>
+<span style="color:var(--accent)">apiVersion:</span> v1
+<span style="color:var(--accent)">kind:</span> PersistentVolume
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> pv-01
+<span style="color:var(--accent)">spec:</span>
+  <span style="color:var(--green)">capacity:</span>
+    <span style="color:var(--green)">storage:</span> 10Gi
+  <span style="color:var(--green)">accessModes:</span>
+    - ReadWriteOnce
+  <span style="color:var(--green)">nfs:</span>
+    <span style="color:var(--green)">server:</span> 10.0.0.1
+    <span style="color:var(--green)">path:</span> /data/pv01
+
+---
+<span style="color:var(--text2)"># PVC — 用户的存储申请</span>
+<span style="color:var(--accent)">apiVersion:</span> v1
+<span style="color:var(--accent)">kind:</span> PersistentVolumeClaim
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> my-storage
+<span style="color:var(--accent)">spec:</span>
+  <span style="color:var(--green)">accessModes:</span>
+    - ReadWriteOnce
+  <span style="color:var(--green)">resources:</span>
+    <span style="color:var(--green)">requests:</span>
+      <span style="color:var(--green)">storage:</span> 5Gi</code></pre>
+
+<h3>4. StorageClass — 动态供给</h3>
+<p>手动创建 PV 太繁琐，<strong>StorageClass</strong> 让 K8S 自动创建 PV：</p>
+<div class="diagram">动态供给流程：
+
+  PVC (请求 10Gi, storageClassName: fast-ssd)
+    │
+    ▼
+  StorageClass (fast-ssd) → 调用云 API
+    │
+    ▼
+  自动创建 PV (10Gi gp3 EBS) → 绑定到 PVC → 挂载到 Pod</div>
+<pre><code><span style="color:var(--accent)">apiVersion:</span> storage.k8s.io/v1
+<span style="color:var(--accent)">kind:</span> StorageClass
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> fast-ssd
+<span style="color:var(--accent)">provisioner:</span> kubernetes.io/aws-ebs
+<span style="color:var(--accent)">parameters:</span>
+  <span style="color:var(--accent)">type:</span> gp3
+<span style="color:var(--accent)">reclaimPolicy:</span> Retain
+<span style="color:var(--accent)">allowVolumeExpansion:</span> true</code></pre>
+
+<h3>5. ConfigMap — 配置管理</h3>
+<p>将配置与镜像解耦，修改配置不需要重新构建镜像。</p>
+<h4>方式一：环境变量注入</h4>
+<pre><code><span style="color:var(--text2)"># 创建 ConfigMap</span>
+<span style="color:var(--accent)">apiVersion:</span> v1
+<span style="color:var(--accent)">kind:</span> ConfigMap
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> app-config
+<span style="color:var(--accent)">data:</span>
+  <span style="color:var(--green)">APP_ENV:</span> production
+  <span style="color:var(--green)">LOG_LEVEL:</span> info
+
+---
+<span style="color:var(--text2)"># Pod 中引用</span>
+env:
+- name: APP_ENV
+  valueFrom:
+    <span style="color:var(--green)">configMapKeyRef:</span>
+      name: app-config
+      key: APP_ENV</code></pre>
+<h4>方式二：文件挂载</h4>
+<pre><code>volumes:
+- name: config-vol
+  configMap:
+    name: app-config
+containers:
+- name: app
+  volumeMounts:
+  - name: config-vol
+    mountPath: /etc/config    <span style="color:var(--text2)"># 每个 key 变成一个文件</span></code></pre>
+
+<h3>6. Secret — 敏感数据管理</h3>
+<pre><code><span style="color:var(--accent)">apiVersion:</span> v1
+<span style="color:var(--accent)">kind:</span> Secret
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> db-secret
+<span style="color:var(--accent)">type:</span> Opaque
+<span style="color:var(--accent)">data:</span>
+  <span style="color:var(--green)">DB_PASSWORD:</span> cGFzc3dvcmQxMjM=    <span style="color:var(--text2)"># echo -n 'password123' | base64</span></code></pre>
+<div class="callout warn">
+  <strong>Base64 不是加密！</strong>任何人都能 <code>base64 -d</code> 解码。Secret 的安全性依赖 RBAC 权限控制 + etcd 静态加密。
+</div>
+
+<h3>7. PV 回收策略</h3>
+<table>
+  <tr><th>策略</th><th>行为</th><th>适用场景</th></tr>
+  <tr><td><code>Retain</code></td><td>保留数据，需手动回收</td><td>生产环境（防误删）</td></tr>
+  <tr><td><code>Delete</code></td><td>自动删除底层存储</td><td>动态供给（云存储默认）</td></tr>
+  <tr><td><code>Recycle</code></td><td>清空数据后复用（已废弃）</td><td>不推荐</td></tr>
+</table>
+<div class="callout warn">
+  <strong>生产环境务必确认回收策略！</strong>默认 Delete 可能导致数据丢失。建议关键数据用 Retain + 定期备份。
+</div>
+
+<h3>8. 综合示例 — 配置 + 存储 + 应用</h3>
+<div class="diagram">完整应用配置示意：
+
+  ┌── Pod ────────────────────────────────────┐
+  │                                           │
+  │  ┌─ Container ───────────────────────┐    │
+  │  │  image: my-app:v1                 │    │
+  │  │                                   │    │
+  │  │  env:                             │    │
+  │  │    APP_ENV ← <span class="hl2">ConfigMap</span>             │    │
+  │  │    DB_PASS ← <span class="hl3">Secret</span>               │    │
+  │  │                                   │    │
+  │  │  /etc/config ← <span class="hl2">ConfigMap (挂载)</span>    │    │
+  │  │  /data       ← <span class="hl">PVC (持久存储)</span>     │    │
+  │  └───────────────────────────────────┘    │
+  └───────────────────────────────────────────┘
+
+  <span class="hl2">ConfigMap</span>: 普通配置（明文）
+  <span class="hl3">Secret</span>:    敏感数据（Base64 + RBAC）
+  <span class="hl">PVC</span>:       持久存储（不随 Pod 消亡）
+</div>
+
+
+<div class="quiz-section" id="quiz-6">
+  <h3>课后测验</h3>
+  <div id="quiz-container-6"></div>
+  <button class="quiz-btn" id="quiz-submit-6" onclick="submitQuiz(6)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-6"></div>
+</div>
+
+
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(5)">&larr; 上一课</button>
+  <button class="nav-btn primary" onclick="goToLesson(7)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 7 ================= -->
+<div class="lesson" id="lesson-7">
+<h2>第七课：工作负载进阶</h2>
+<p style="color:var(--text2)">DaemonSet、StatefulSet、Job、CronJob — 不同场景选对工具</p>
+
+<h3>1. 回顾：Deployment 的角色</h3>
+<p>前面几课我们一直在用 <code>Deployment</code>，它是最常用的工作负载控制器。回顾一下它的核心能力：</p>
+<table>
+  <tr><th>能力</th><th>说明</th></tr>
+  <tr><td>副本管理</td><td>维持 N 个相同的 Pod 副本</td></tr>
+  <tr><td>自愈</td><td>Pod 挂了自动重建</td></tr>
+  <tr><td>滚动更新</td><td>零停机升级镜像版本</td></tr>
+  <tr><td>回滚</td><td><code>kubectl rollout undo</code> 一键回到上一版本</td></tr>
+</table>
+
+<div class="callout">
+  <strong>Deployment 的定位：</strong>适合<strong>无状态</strong>应用 — 每个 Pod 都是一样的，可以随时被替换。比如 Web 服务器、API 网关等。
+</div>
+
+<p>但现实世界有很多场景，Deployment 搞不定：</p>
+<ul>
+  <li>需要在<strong>每台机器</strong>上都跑一个 Pod？→ <strong>DaemonSet</strong></li>
+  <li>需要<strong>稳定的网络标识和持久存储</strong>？→ <strong>StatefulSet</strong></li>
+  <li>跑完就退出的<strong>一次性任务</strong>？→ <strong>Job</strong></li>
+  <li><strong>定时执行</strong>的任务？→ <strong>CronJob</strong></li>
+</ul>
+
+<h3>2. DaemonSet — 每个 Node 运行一个 Pod</h3>
+<p>想象你是一个物业公司，需要在<strong>每栋楼</strong>都安排一个保安。不管新建了多少栋楼，每栋都要有一个。这就是 <strong>DaemonSet</strong> 的思路。</p>
+
+<div class="diagram"><span class="hl">Deployment</span> vs <span class="hl2">DaemonSet</span>
+
+<span class="hl">Deployment (replicas: 3)</span>               <span class="hl2">DaemonSet</span>
+┌─── Node A ───┐  ┌─── Node B ───┐    ┌─── Node A ───┐  ┌─── Node B ───┐
+│  ┌Pod┐ ┌Pod┐ │  │  ┌Pod┐       │    │  <span class="hl2">┌Pod┐</span>       │  │  <span class="hl2">┌Pod┐</span>       │
+│  │ 1 │ │ 2 │ │  │  │ 3 │       │    │  <span class="hl2">│ ● │</span>       │  │  <span class="hl2">│ ● │</span>       │
+│  └───┘ └───┘ │  │  └───┘       │    │  <span class="hl2">└───┘</span>       │  │  <span class="hl2">└───┘</span>       │
+└──────────────┘  └──────────────┘    └──────────────┘  └──────────────┘
+  Pod 分布不确定，可能偏到一个 Node      每个 Node <span class="hl2">恰好一个</span>，新 Node 自动部署
+
+  ┌─── Node C (新加入) ───┐
+  │  <span class="hl2">┌Pod┐</span>                 │  ← DaemonSet 自动在新 Node 上创建
+  │  <span class="hl2">│ ● │</span>                 │
+  │  <span class="hl2">└───┘</span>                 │
+  └───────────────────────┘</div>
+
+<h4>Deployment vs DaemonSet 对比</h4>
+<table>
+  <tr><th>对比项</th><th>Deployment</th><th>DaemonSet</th></tr>
+  <tr><td>副本数量</td><td>由 <code>replicas</code> 指定</td><td>每个 Node 自动一个</td></tr>
+  <tr><td>调度方式</td><td>Scheduler 决定放哪</td><td>每个 Node 都放</td></tr>
+  <tr><td>新 Node 加入</td><td>不自动增加 Pod</td><td>自动在新 Node 创建 Pod</td></tr>
+  <tr><td>Node 移除</td><td>Pod 会被调度到其他 Node</td><td>对应 Pod 直接删除</td></tr>
+  <tr><td>典型用途</td><td>Web 服务、API</td><td>日志收集、监控、网络插件</td></tr>
+</table>
+
+<h4>完整 YAML 示例：Fluentd 日志收集</h4>
+<pre><code># daemonset-fluentd.yaml
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: fluentd
+  namespace: kube-system
+  labels:
+    app: fluentd
+spec:
+  selector:
+    matchLabels:
+      app: fluentd
+  template:
+    metadata:
+      labels:
+        app: fluentd
+    spec:
+      containers:
+      - name: fluentd
+        image: fluentd:v1.16
+        resources:
+          limits:
+            memory: 200Mi
+            cpu: 100m
+          requests:
+            memory: 100Mi
+            cpu: 50m
+        volumeMounts:
+        - name: varlog
+          mountPath: /var/log          # 读取 Node 上的日志
+        - name: containers-log
+          mountPath: /var/lib/docker/containers
+          readOnly: true
+      volumes:
+      - name: varlog
+        hostPath:
+          path: /var/log               # 挂载 Node 的日志目录
+      - name: containers-log
+        hostPath:
+          path: /var/lib/docker/containers</code></pre>
+
+<div class="callout tip">
+  <strong>DaemonSet 适用场景：</strong><br>
+  • 日志收集 Agent（Fluentd、Filebeat）<br>
+  • 监控 Agent（Prometheus Node Exporter、Datadog Agent）<br>
+  • 网络插件（Calico、Flannel 的 Node 组件）<br>
+  • 存储守护进程（Ceph、GlusterFS）
+</div>
+
+<h3>3. StatefulSet — 有状态应用</h3>
+<p>如果说 Deployment 管理的是一群「无名士兵」（谁都一样，挂了换一个），那 StatefulSet 管理的是一群「有身份的人」——每个 Pod 都有<strong>固定的名字、固定的网络标识、独立的存储</strong>。</p>
+
+<h4>StatefulSet vs Deployment 核心区别</h4>
+<table>
+  <tr><th>对比项</th><th>Deployment</th><th>StatefulSet</th></tr>
+  <tr><td>Pod 命名</td><td>随机后缀 <code>web-6d8f7b-abc12</code></td><td>有序编号 <code>mysql-0, mysql-1, mysql-2</code></td></tr>
+  <tr><td>网络标识</td><td>Pod 重建后 IP 变化</td><td>通过 Headless Service 有稳定 DNS</td></tr>
+  <tr><td>存储</td><td>所有 Pod 共享或无状态</td><td>每个 Pod 有独立的 PVC</td></tr>
+  <tr><td>部署顺序</td><td>并行创建</td><td>顺序创建（0 → 1 → 2）</td></tr>
+  <tr><td>删除顺序</td><td>并行删除</td><td>逆序删除（2 → 1 → 0）</td></tr>
+  <tr><td>适用场景</td><td>无状态 Web 服务</td><td>数据库、消息队列、分布式存储</td></tr>
+</table>
+
+<div class="diagram"><span class="hl">Deployment</span> 的 Pod — 没有固定身份
+┌──────────────────────────────────────────┐
+│  web-6d8f7b-<span class="hl3">abc12</span>  → 挂了 → web-6d8f7b-<span class="hl3">xyz99</span>  │  ← 名字变了
+│  web-6d8f7b-<span class="hl3">def34</span>  → 挂了 → web-6d8f7b-<span class="hl3">qrs77</span>  │  ← IP 也变了
+│  web-6d8f7b-<span class="hl3">ghi56</span>                              │
+└──────────────────────────────────────────┘
+
+<span class="hl2">StatefulSet</span> 的 Pod — 固定身份
+┌──────────────────────────────────────────┐
+│  mysql-<span class="hl2">0</span>  → 挂了 → 还是 mysql-<span class="hl2">0</span>           │  ← 名字不变！
+│  mysql-<span class="hl2">1</span>  → 挂了 → 还是 mysql-<span class="hl2">1</span>           │  ← 存储也不变！
+│  mysql-<span class="hl2">2</span>                                    │
+└──────────────────────────────────────────┘
+
+每个 Pod 有独立的持久存储：
+  mysql-0 ──▶ <span class="hl2">PVC-0 (data-mysql-0)</span> ──▶ PV-0 (10Gi)
+  mysql-1 ──▶ <span class="hl2">PVC-1 (data-mysql-1)</span> ──▶ PV-1 (10Gi)
+  mysql-2 ──▶ <span class="hl2">PVC-2 (data-mysql-2)</span> ──▶ PV-2 (10Gi)</div>
+
+<h4>Pod 命名规则</h4>
+<p>StatefulSet 的 Pod 命名格式为 <code>{statefulset名字}-{序号}</code>，序号从 0 开始：</p>
+<div class="diagram">StatefulSet name: mysql    replicas: 3
+
+创建顺序（<span class="hl2">正序</span>）:  mysql-<span class="hl2">0</span> → mysql-<span class="hl2">1</span> → mysql-<span class="hl2">2</span>
+删除顺序（<span class="hl3">逆序</span>）:  mysql-<span class="hl3">2</span> → mysql-<span class="hl3">1</span> → mysql-<span class="hl3">0</span>
+
+扩容到 5:  mysql-0, mysql-1, mysql-2, <span class="hl2">mysql-3</span>, <span class="hl2">mysql-4</span>
+缩容到 2:  mysql-0, mysql-1  (mysql-4, mysql-3, mysql-2 <span class="hl3">依次删除</span>)</div>
+
+<h4>Headless Service 配合使用</h4>
+<p>StatefulSet 通常搭配 <strong>Headless Service</strong>（<code>clusterIP: None</code>）使用。普通 Service 只有一个虚拟 IP，而 Headless Service 会为每个 Pod 分配独立的 DNS 记录：</p>
+<div class="diagram">普通 Service:                    Headless Service:
+mysql-svc → <span class="hl">10.96.0.100</span>         mysql-svc → 不分配 ClusterIP
+  (负载均衡到随机 Pod)              而是返回所有 Pod 的 IP
+
+Headless Service DNS 记录：
+  <span class="hl2">mysql-0</span>.mysql-svc.default.svc.cluster.local → Pod-0 的 IP
+  <span class="hl2">mysql-1</span>.mysql-svc.default.svc.cluster.local → Pod-1 的 IP
+  <span class="hl2">mysql-2</span>.mysql-svc.default.svc.cluster.local → Pod-2 的 IP
+
+应用可以直接连接到指定的 Pod：
+  主库: mysql-0.mysql-svc
+  从库: mysql-1.mysql-svc, mysql-2.mysql-svc</div>
+
+<h4>完整 YAML 示例：3 副本 MySQL</h4>
+<pre><code># headless-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-svc
+spec:
+  clusterIP: None              # ★ Headless Service
+  selector:
+    app: mysql
+  ports:
+  - port: 3306
+    targetPort: 3306
+---
+# statefulset-mysql.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+spec:
+  serviceName: mysql-svc       # ★ 关联 Headless Service
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.0
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: root-password
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/mysql    # 数据目录
+  volumeClaimTemplates:                # ★ 每个 Pod 自动创建独立 PVC
+  - metadata:
+      name: data
+    spec:
+      accessModes: [ReadWriteOnce]
+      resources:
+        requests:
+          storage: 10Gi</code></pre>
+
+<div class="callout warn">
+  <strong>注意：</strong>StatefulSet 删除后，其创建的 PVC <strong>不会自动删除</strong>（防止误删数据）。需要手动清理：<code>kubectl delete pvc data-mysql-0 data-mysql-1 data-mysql-2</code>
+</div>
+
+<h3>4. Job — 一次性任务</h3>
+<p>有些任务跑完就结束了，不需要一直运行。比如数据库迁移、批量数据处理、发送报告等。这就是 <strong>Job</strong> 的用武之地。</p>
+
+<div class="diagram"><span class="hl">Deployment</span> 的 Pod:                  <span class="hl2">Job</span> 的 Pod:
+┌──────────────────┐              ┌──────────────────┐
+│  一直运行         │              │  运行 → 完成 ✅    │
+│  挂了 → 自动重启  │              │  失败 → 重试       │
+│  永远保持存活     │              │  完成 → 不再重建    │
+└──────────────────┘              └──────────────────┘</div>
+
+<h4>YAML 示例：数据库迁移</h4>
+<pre><code># job-db-migrate.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate
+spec:
+  backoffLimit: 3                 # 失败最多重试 3 次
+  activeDeadlineSeconds: 300      # 超时 5 分钟自动终止
+  template:
+    spec:
+      containers:
+      - name: migrate
+        image: my-app:latest
+        command: ["python", "manage.py", "migrate"]
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: url
+      restartPolicy: Never         # ★ Job 的 Pod 不用 Always</code></pre>
+
+<h4>completions 和 parallelism 参数</h4>
+<p>Job 还支持批量执行多个任务：</p>
+<table>
+  <tr><th>参数</th><th>含义</th><th>默认值</th></tr>
+  <tr><td><code>completions</code></td><td>需要成功完成的 Pod 总数</td><td>1</td></tr>
+  <tr><td><code>parallelism</code></td><td>同时运行的 Pod 数量</td><td>1</td></tr>
+  <tr><td><code>backoffLimit</code></td><td>失败重试次数</td><td>6</td></tr>
+</table>
+
+<div class="diagram">示例: completions: 6, parallelism: 2
+
+时间 ──▶
+
+  <span class="hl2">Pod-1</span>  ████████  ✅ done
+  <span class="hl2">Pod-2</span>  ██████████████  ✅ done
+  <span class="hl2">Pod-3</span>        ████████  ✅ done       ← Pod-1 完成后启动
+  <span class="hl2">Pod-4</span>              ██████  ✅ done   ← Pod-2 完成后启动
+  <span class="hl2">Pod-5</span>                ████████  ✅ done
+  <span class="hl2">Pod-6</span>                    ████  ✅ done
+
+  同时最多 2 个在跑，总共完成 6 个</div>
+
+<pre><code># job-batch.yaml — 批量处理
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: batch-process
+spec:
+  completions: 6               # 总共要完成 6 个
+  parallelism: 2               # 同时最多跑 2 个
+  template:
+    spec:
+      containers:
+      - name: worker
+        image: my-worker:latest
+        command: ["python", "process.py"]
+      restartPolicy: Never</code></pre>
+
+<h3>5. CronJob — 定时任务</h3>
+<p>CronJob 就是定时版的 Job。就像手机上的闹钟，到点了自动创建一个 Job 去执行任务。</p>
+
+<div class="diagram">CronJob 工作流程：
+
+  <span class="hl">CronJob</span> (schedule: "0 2 * * *")
+     │
+     │  每天凌晨 2:00 触发
+     ▼
+  <span class="hl2">Job</span> (自动创建)
+     │
+     ▼
+  <span class="hl2">Pod</span> (执行任务)
+     │
+     ▼
+  完成 ✅ (Pod 状态变为 Completed)</div>
+
+<h4>Cron 表达式说明</h4>
+<div class="diagram">┌───────────── 分 (0-59)
+│ ┌─────────── 时 (0-23)
+│ │ ┌───────── 日 (1-31)
+│ │ │ ┌─────── 月 (1-12)
+│ │ │ │ ┌───── 周几 (0-6, 0=周日)
+│ │ │ │ │
+<span class="hl">* * * * *</span>
+
+常见示例：
+  <span class="hl2">0 2 * * *</span>      每天凌晨 2:00
+  <span class="hl2">*/5 * * * *</span>    每 5 分钟
+  <span class="hl2">0 0 * * 1</span>      每周一 00:00
+  <span class="hl2">0 9 1 * *</span>      每月 1 号 09:00
+  <span class="hl2">0 0 1 1 *</span>      每年 1 月 1 号 00:00</div>
+
+<h4>YAML 示例：每天凌晨备份数据库</h4>
+<pre><code># cronjob-backup.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+spec:
+  schedule: "0 2 * * *"            # ★ 每天凌晨 2:00
+  concurrencyPolicy: Forbid         # 上一个没跑完就不创建新的
+  successfulJobsHistoryLimit: 3     # 保留最近 3 个成功 Job
+  failedJobsHistoryLimit: 1         # 保留最近 1 个失败 Job
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: backup
+            image: mysql:8.0
+            command:
+            - /bin/sh
+            - -c
+            - |
+              mysqldump -h mysql-0.mysql-svc                 -u root -p$MYSQL_ROOT_PASSWORD                 --all-databases > /backup/db-$(date +%Y%m%d).sql
+            env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: root-password
+            volumeMounts:
+            - name: backup-vol
+              mountPath: /backup
+          volumes:
+          - name: backup-vol
+            persistentVolumeClaim:
+              claimName: backup-storage
+          restartPolicy: OnFailure</code></pre>
+
+<h4>CronJob 并发策略</h4>
+<table>
+  <tr><th>concurrencyPolicy</th><th>含义</th></tr>
+  <tr><td><code>Allow</code></td><td>允许并发（默认），可能同时跑多个 Job</td></tr>
+  <tr><td><code>Forbid</code></td><td>禁止并发，上一个没完成就跳过本次</td></tr>
+  <tr><td><code>Replace</code></td><td>取消正在跑的 Job，启动新的</td></tr>
+</table>
+
+<h3>6. 工作负载选型指南</h3>
+<p>遇到一个新需求时，如何选择合适的工作负载？按照这个决策树来思考：</p>
+
+<div class="diagram">                    你的应用需要什么？
+                          │
+              ┌───────────┼───────────┐
+              ▼           ▼           ▼
+          持续运行？    跑完就退？   定时执行？
+              │           │           │
+     ┌────────┤         <span class="hl2">Job</span>       <span class="hl3">CronJob</span>
+     │        │
+ 每 Node    多副本？
+ 一个？        │
+     │    ┌───┴───┐
+  <span class="hl3">DaemonSet</span> │       │
+        有状态？  无状态？
+           │       │
+     <span class="hl">StatefulSet</span>  <span class="hl2">Deployment</span></div>
+
+<h4>速查对比表</h4>
+<table>
+  <tr><th>工作负载</th><th>Pod 数量</th><th>Pod 身份</th><th>存储</th><th>运行模式</th><th>典型用途</th></tr>
+  <tr><td><code>Deployment</code></td><td>replicas 指定</td><td>无固定身份</td><td>共享或无</td><td>持续运行</td><td>Web 服务、API</td></tr>
+  <tr><td><code>DaemonSet</code></td><td>每 Node 一个</td><td>跟随 Node</td><td>通常 hostPath</td><td>持续运行</td><td>日志、监控 Agent</td></tr>
+  <tr><td><code>StatefulSet</code></td><td>replicas 指定</td><td>固定编号</td><td>每 Pod 独立 PVC</td><td>持续运行</td><td>数据库、MQ</td></tr>
+  <tr><td><code>Job</code></td><td>completions 指定</td><td>无固定身份</td><td>按需</td><td>跑完退出</td><td>数据迁移、批处理</td></tr>
+  <tr><td><code>CronJob</code></td><td>每次触发一个 Job</td><td>无固定身份</td><td>按需</td><td>定时触发</td><td>定时备份、清理</td></tr>
+</table>
+
+<div class="arch-interactive">
+  <div class="arch-node" onclick="showDesc(this, 'Deployment：最常用的工作负载。维持指定数量的无状态 Pod 副本，支持滚动更新和回滚。适合 Web 应用、API 服务等。')">Deployment</div>
+  <div class="arch-node" onclick="showDesc(this, 'DaemonSet：在每个 Node 上运行恰好一个 Pod。新 Node 加入集群时自动部署。适合日志收集、监控 Agent、网络插件。')">DaemonSet</div>
+  <div class="arch-node" onclick="showDesc(this, 'StatefulSet：为有状态应用设计。提供稳定的 Pod 命名（mysql-0, mysql-1）、有序部署/删除、独立持久存储。适合数据库、消息队列。')">StatefulSet</div>
+  <div class="arch-node" onclick="showDesc(this, 'Job：运行一次性任务。Pod 成功完成后不再重建。支持并行执行和重试。适合数据迁移、批量计算。')">Job</div>
+  <div class="arch-node" onclick="showDesc(this, 'CronJob：定时版 Job。按 cron 表达式周期性创建 Job 执行任务。适合定时备份、报表生成、数据清理。')">CronJob</div>
+  <div class="arch-desc" id="arch-desc-box-7"></div>
+</div>
+
+<div class="callout tip">
+  <strong>记忆口诀：</strong>Deploy 管无状态，Daemon 每台跑，Stateful 有身份，Job 跑完就了，Cron 定时到。
+</div>
+
+<div class="quiz-section" id="quiz-7">
+  <h3>课后测验</h3>
+  <div id="quiz-container-7"></div>
+  <button class="quiz-btn" id="quiz-submit-7" onclick="submitQuiz(7)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-7"></div>
+</div>
+
+
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(6)">&larr; 上一课</button>
+  <button class="nav-btn primary" onclick="goToLesson(8)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 8 ================= -->
+<div class="lesson" id="lesson-8">
+<h2>第八课：自动伸缩与资源管理</h2>
+<p style="color:var(--text2)">资源限制、HPA、VPA — 让集群聪明地分配资源</p>
+
+<h3>1. 资源请求与限制（Requests / Limits）</h3>
+<p>在一个共享的 K8S 集群中，如果不限制每个 Pod 用多少资源，就会出现「一个 Pod 把整台机器的 CPU/内存吃光」的情况。就像合租房里，如果不限制每人用多少电，某个人挖矿就会导致全屋跳闸。</p>
+
+<h4>两个关键概念</h4>
+<table>
+  <tr><th>概念</th><th>含义</th><th>类比</th></tr>
+  <tr><td><code>requests</code></td><td>Pod 需要的<strong>最低保证</strong>资源</td><td>租房合同上的「保证提供 10㎡」</td></tr>
+  <tr><td><code>limits</code></td><td>Pod 能使用的<strong>最大上限</strong></td><td>租房合同上的「最多只能用 20㎡」</td></tr>
+</table>
+
+<div class="diagram">资源分配示意：
+
+  Node 总资源: <span class="hl">4 CPU, 8Gi 内存</span>
+
+  ┌────────────────────────────────────────┐
+  │  Pod-A                                 │
+  │  requests: 0.5 CPU, 256Mi              │  ← 调度时<span class="hl2">预留</span>这么多
+  │  limits:   1.0 CPU, 512Mi              │  ← 实际使用<span class="hl3">不能超过</span>这么多
+  │                                        │
+  │  Pod-B                                 │
+  │  requests: 1.0 CPU, 1Gi                │
+  │  limits:   2.0 CPU, 2Gi                │
+  │                                        │
+  │  剩余可分配:                             │
+  │  4 - 0.5 - 1.0 = <span class="hl2">2.5 CPU</span>              │
+  │  8 - 0.25 - 1.0 = <span class="hl2">6.75Gi</span>              │
+  └────────────────────────────────────────┘
+
+  新 Pod 请求 3 CPU？→ 放不下 → <span class="hl3">Pending</span></div>
+
+<h4>CPU 和内存的单位</h4>
+<table>
+  <tr><th>资源</th><th>单位</th><th>说明</th></tr>
+  <tr><td>CPU</td><td><code>1</code> = 1 核</td><td>可用小数，如 <code>0.5</code> = 半个核</td></tr>
+  <tr><td>CPU</td><td><code>m</code> (毫核)</td><td><code>500m</code> = 0.5 核，<code>100m</code> = 0.1 核</td></tr>
+  <tr><td>内存</td><td><code>Ki, Mi, Gi</code></td><td>1Gi = 1024Mi = 1048576Ki</td></tr>
+  <tr><td>内存</td><td><code>K, M, G</code></td><td>1G = 1000M（十进制，不常用）</td></tr>
+</table>
+
+<div class="callout">
+  <strong>常见配置参考：</strong><br>
+  • 小型 Web 应用：CPU 100m~500m，内存 128Mi~512Mi<br>
+  • Java 应用：CPU 500m~2000m，内存 512Mi~2Gi（JVM 吃内存）<br>
+  • 数据库：CPU 1000m~4000m，内存 2Gi~8Gi
+</div>
+
+<h4>YAML 示例</h4>
+<pre><code># deployment-with-resources.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.24
+        ports:
+        - containerPort: 80
+        resources:
+          requests:              # ★ 最低保证
+            cpu: 200m            # 0.2 核
+            memory: 256Mi        # 256 MB
+          limits:                # ★ 最大上限
+            cpu: 500m            # 0.5 核
+            memory: 512Mi        # 512 MB</code></pre>
+
+<h4>设置不当会怎样？</h4>
+<div class="diagram">场景一：<span class="hl3">内存 limit 设太小</span>
+  容器实际需要 600Mi，limit 只给 512Mi
+  → 内核 OOM Killer 直接杀掉进程
+  → Pod 状态: <span class="hl3">OOMKilled</span>
+  → CrashLoopBackOff（反复重启又被杀）
+
+场景二：<span class="hl3">CPU limit 设太小</span>
+  容器需要 1 核，limit 只给 200m
+  → CPU 不会被杀，但会被<span class="hl3">限速（Throttling）</span>
+  → 应用变得很慢，响应时间飙升
+
+场景三：<span class="hl3">requests 设太大</span>
+  requests: 4 CPU, 8Gi（实际只用 0.5 CPU）
+  → 调度器认为 Node 没空间了
+  → 其他 Pod 变成 <span class="hl3">Pending</span>（无法调度）
+  → 资源严重浪费
+
+场景四：<span class="hl2">不设 requests/limits</span>
+  → Pod 可以无限制使用资源
+  → 可能影响同 Node 上的其他 Pod
+  → 资源竞争导致不可预测的性能问题</div>
+
+<div class="callout warn">
+  <strong>黄金法则：</strong>requests 设为应用<strong>正常运行</strong>需要的资源量，limits 设为应用<strong>峰值</strong>需要的资源量。limits 建议是 requests 的 1.5~3 倍。
+</div>
+
+<h4>QoS 等级</h4>
+<p>K8S 根据 Pod 的 requests/limits 配置自动划分 QoS（服务质量）等级。当 Node 资源不足时，按 QoS 等级<strong>从低到高</strong>淘汰 Pod：</p>
+<table>
+  <tr><th>QoS 等级</th><th>条件</th><th>被淘汰优先级</th><th>适用场景</th></tr>
+  <tr><td><code>Guaranteed</code></td><td>所有容器的 requests = limits</td><td>最后被淘汰 ✅</td><td>核心数据库、关键服务</td></tr>
+  <tr><td><code>Burstable</code></td><td>设置了 requests 但 ≠ limits</td><td>中等 ⚠️</td><td>大部分 Web 应用</td></tr>
+  <tr><td><code>BestEffort</code></td><td>完全没设 requests 和 limits</td><td>最先被淘汰 ❌</td><td>不重要的批处理任务</td></tr>
+</table>
+
+<div class="diagram">Node 内存不足时的淘汰顺序：
+
+  <span class="hl3">BestEffort</span> ──▶ 第一个被杀
+       │
+  <span class="hl3">Burstable</span>  ──▶ 实际用量超过 requests 的先杀
+       │
+  <span class="hl2">Guaranteed</span> ──▶ 最后才杀（最安全）
+
+建议：重要的 Pod 设为 Guaranteed
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 500m        # ★ 和 requests 一样
+      memory: 512Mi    # ★ 和 requests 一样</div>
+
+<h3>2. LimitRange — 命名空间级默认限制</h3>
+<p>问题：如果开发者忘了设 resources 怎么办？<strong>LimitRange</strong> 可以为命名空间设置默认值和范围限制。</p>
+
+<div class="diagram">LimitRange 的作用：
+
+  开发者提交 Pod（没写 resources）
+       │
+       ▼
+  LimitRange 自动注入默认值
+       │
+       ▼
+  Pod 实际运行时带上了 requests/limits
+
+  还可以限制范围：
+  • 单个容器最小 CPU: 50m    最大 CPU: 2000m
+  • 单个容器最小内存: 64Mi   最大内存: 4Gi</div>
+
+<h4>YAML 示例</h4>
+<pre><code># limitrange.yaml
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-limits
+  namespace: dev                    # 只对 dev 命名空间生效
+spec:
+  limits:
+  - type: Container
+    default:                        # ★ 默认 limits（没设就用这个）
+      cpu: 500m
+      memory: 512Mi
+    defaultRequest:                 # ★ 默认 requests
+      cpu: 100m
+      memory: 128Mi
+    max:                            # ★ 最大不能超过
+      cpu: 2000m
+      memory: 4Gi
+    min:                            # ★ 最小不能低于
+      cpu: 50m
+      memory: 64Mi</code></pre>
+
+<div class="callout tip">
+  <strong>最佳实践：</strong>在每个命名空间都配一个 LimitRange，防止「裸奔」的 Pod 影响其他应用。
+</div>
+
+<h3>3. ResourceQuota — 命名空间级总量配额</h3>
+<p>LimitRange 管的是<strong>单个 Pod</strong>，ResourceQuota 管的是<strong>整个命名空间</strong>的资源总量。就像给每个部门分配了固定的预算上限。</p>
+
+<div class="diagram">ResourceQuota 示意：
+
+  <span class="hl">Namespace: dev</span>  配额: CPU 总计 4核, 内存总计 8Gi, Pod 最多 20 个
+  ┌────────────────────────────────────────────────┐
+  │  Pod-1: 0.5 CPU, 512Mi                         │
+  │  Pod-2: 0.5 CPU, 512Mi                         │
+  │  Pod-3: 1.0 CPU, 1Gi                           │
+  │  ...                                           │
+  │  已用: 2.0 CPU / <span class="hl">4.0 CPU</span>,  2Gi / <span class="hl">8Gi</span>         │
+  │  还能用: <span class="hl2">2.0 CPU, 6Gi</span>                         │
+  │                                                │
+  │  新请求 3 CPU 的 Pod？→ <span class="hl3">被拒绝！超过配额</span>        │
+  └────────────────────────────────────────────────┘</div>
+
+<h4>YAML 示例</h4>
+<pre><code># resourcequota.yaml
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dev-quota
+  namespace: dev
+spec:
+  hard:
+    requests.cpu: "4"             # 所有 Pod 的 requests.cpu 总和不超过 4 核
+    requests.memory: 8Gi          # 所有 Pod 的 requests.memory 总和不超过 8Gi
+    limits.cpu: "8"               # 所有 Pod 的 limits.cpu 总和不超过 8 核
+    limits.memory: 16Gi
+    pods: "20"                    # 最多 20 个 Pod
+    services: "10"                # 最多 10 个 Service
+    persistentvolumeclaims: "5"   # 最多 5 个 PVC</code></pre>
+
+<div class="callout">
+  <strong>查看配额使用情况：</strong><code>kubectl describe resourcequota dev-quota -n dev</code>
+</div>
+
+<h3>4. HPA — 水平自动伸缩</h3>
+<p>手动 <code>kubectl scale</code> 不够智能。<strong>HPA (Horizontal Pod Autoscaler)</strong> 可以根据指标（CPU、内存、自定义指标）自动调整 Pod 副本数。就像自助餐厅，客人多了自动开新窗口，客人少了自动关闭。</p>
+
+<div class="diagram">HPA 工作原理：
+
+  <span class="hl">Metrics Server</span> ──▶ 采集 Pod 的 CPU/内存指标
+       │
+       ▼
+  <span class="hl">HPA Controller</span> ──▶ 每 15 秒检查一次
+       │
+       │  当前 CPU 使用率 80% > 目标 50%
+       │  计算: ceil(3 * 80/50) = 5
+       │  需要扩容到 5 个副本
+       ▼
+  <span class="hl2">Deployment</span> (replicas: 3 → 5)
+       │
+       ▼
+  Pod Pod Pod <span class="hl2">Pod Pod</span>  ← 自动新增 2 个
+
+
+流量下降后：
+  当前 CPU 使用率 20% < 目标 50%
+  计算: ceil(5 * 20/50) = 2
+  → 缩容到 <span class="hl3">minReplicas</span>（不会低于最小值）
+  Pod Pod  ← 自动缩减到 2 个</div>
+
+<h4>基于 CPU 的 HPA YAML 示例</h4>
+<pre><code># hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: my-web-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: my-web               # ★ 目标 Deployment
+  minReplicas: 2               # 最少 2 个 Pod
+  maxReplicas: 10              # 最多 10 个 Pod
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50  # ★ CPU 平均使用率超过 50% 就扩容</code></pre>
+
+<div class="callout warn">
+  <strong>前提条件：</strong>HPA 需要 Metrics Server 才能工作。集群必须安装 Metrics Server 并且 Pod 必须设置了 <code>resources.requests</code>，否则 HPA 无法计算使用率。
+</div>
+
+<h4>kubectl 快捷命令</h4>
+<pre><code># 快速创建 HPA（等效于上面的 YAML）
+kubectl autoscale deployment my-web   --min=2 --max=10 --cpu-percent=50
+
+# 查看 HPA 状态
+kubectl get hpa
+# NAME         REFERENCE          TARGETS   MINPODS   MAXPODS   REPLICAS
+# my-web-hpa   Deployment/my-web   35%/50%   2         10        3
+
+# 查看 HPA 详情
+kubectl describe hpa my-web-hpa</code></pre>
+
+<h4>基于自定义指标的 HPA</h4>
+<p>除了 CPU 和内存，HPA v2 还支持基于自定义指标伸缩（需要 Prometheus Adapter 等）：</p>
+<pre><code># hpa-custom-metric.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: my-web-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: my-web
+  minReplicas: 2
+  maxReplicas: 20
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 60
+  - type: Pods                    # ★ 自定义指标
+    pods:
+      metric:
+        name: http_requests_per_second
+      target:
+        type: AverageValue
+        averageValue: 1000        # 每个 Pod 平均 QPS > 1000 就扩容</code></pre>
+
+<h4>伸缩算法简介</h4>
+<table>
+  <tr><th>参数</th><th>说明</th><th>默认值</th></tr>
+  <tr><td>检查周期</td><td>HPA 多久检查一次指标</td><td>15 秒</td></tr>
+  <tr><td>扩容冷却期</td><td>扩容后多久不再扩容</td><td>3 分钟</td></tr>
+  <tr><td>缩容冷却期</td><td>缩容后多久不再缩容</td><td>5 分钟</td></tr>
+  <tr><td>容忍度</td><td>指标波动在 ±10% 内不触发伸缩</td><td>0.1 (10%)</td></tr>
+</table>
+
+<div class="diagram">HPA 伸缩时间线示例：
+
+  副本数
+   10 │                    ┌───────┐
+    8 │               ┌────┘       │
+    6 │          ┌────┘            └───┐
+    4 │     ┌────┘     <span class="hl2">↑ 扩容</span>          └───┐
+    2 │─────┘                  <span class="hl3">↓ 缩容</span>     └───
+      └──────────────────────────────────────▶ 时间
+        │       │                    │
+      正常    流量高峰              流量恢复
+              (CPU↑ 触发扩容)      (CPU↓ 等冷却期后缩容)</div>
+
+<h3>5. VPA — 垂直自动伸缩</h3>
+<p>HPA 是水平伸缩（加 Pod），<strong>VPA (Vertical Pod Autoscaler)</strong> 是垂直伸缩（加资源）。就像 HPA 是「多雇几个人」，VPA 是「给现有的人加装备」。</p>
+
+<div class="diagram"><span class="hl">HPA</span> — 水平伸缩（加更多 Pod）
+┌─Pod─┐  ┌─Pod─┐              ┌─Pod─┐  ┌─Pod─┐  <span class="hl2">┌─Pod─┐  ┌─Pod─┐</span>
+│200m │  │200m │    ──扩容──▶  │200m │  │200m │  <span class="hl2">│200m │  │200m │</span>
+│256Mi│  │256Mi│              │256Mi│  │256Mi│  <span class="hl2">│256Mi│  │256Mi│</span>
+└─────┘  └─────┘              └─────┘  └─────┘  <span class="hl2">└─────┘  └─────┘</span>
+
+<span class="hl3">VPA</span> — 垂直伸缩（给 Pod 更多资源）
+┌─Pod─┐  ┌─Pod─┐              <span class="hl3">┌──Pod──┐  ┌──Pod──┐</span>
+│200m │  │200m │    ──扩容──▶  <span class="hl3">│ 800m  │  │ 800m  │</span>
+│256Mi│  │256Mi│              <span class="hl3">│ 1Gi   │  │ 1Gi   │</span>
+└─────┘  └─────┘              <span class="hl3">└───────┘  └───────┘</span></div>
+
+<h4>VPA 的三种模式</h4>
+<table>
+  <tr><th>模式</th><th>说明</th></tr>
+  <tr><td><code>Off</code></td><td>只推荐，不实际修改（仅查看建议值）</td></tr>
+  <tr><td><code>Initial</code></td><td>只在 Pod 创建时设置推荐值</td></tr>
+  <tr><td><code>Auto</code></td><td>自动调整（会重启 Pod 来应用新的资源配置）</td></tr>
+</table>
+
+<div class="callout warn">
+  <strong>VPA 的局限性：</strong><br>
+  • VPA 调整资源需要<strong>重启 Pod</strong>（目前不支持热更新）<br>
+  • <strong>不建议 VPA 和 HPA 同时基于 CPU/内存使用</strong>，会冲突<br>
+  • VPA 不是 K8S 内置组件，需要额外安装
+</div>
+
+<h3>6. HPA vs VPA 对比</h3>
+
+<div class="diagram">┌────────────────────────────────────────────────────────┐
+│              <span class="hl">HPA vs VPA 全面对比</span>                       │
+├────────────────────────────────────────────────────────┤
+│                                                        │
+│  维度        <span class="hl">HPA</span>                   <span class="hl3">VPA</span>               │
+│  ─────────────────────────────────────────────────     │
+│  伸缩方式    增减 Pod 数量          调整 Pod 资源配置    │
+│  是否重启    不重启 Pod ✅           需要重启 Pod ⚠️      │
+│  内置支持    K8S 内置 ✅             需额外安装 ⚠️       │
+│  适用类型    无状态应用 ✅           有状态应用 ✅        │
+│  响应速度    较快（直接加 Pod）      较慢（需重启）       │
+│  成本控制    增加 Pod = 增加成本     优化单 Pod 资源      │
+│                                                        │
+│  <span class="hl2">推荐搭配使用方式：</span>                                    │
+│  • HPA 基于自定义指标（如 QPS）                         │
+│  • VPA 基于 CPU/内存 优化 requests                     │
+│  • 两者互补，避免同时基于 CPU 指标                      │
+└────────────────────────────────────────────────────────┘</div>
+
+<table>
+  <tr><th>场景</th><th>推荐方案</th><th>理由</th></tr>
+  <tr><td>Web 服务，流量波动大</td><td>HPA</td><td>快速加减 Pod 应对流量变化</td></tr>
+  <tr><td>数据库，不能随意加副本</td><td>VPA</td><td>调整单 Pod 资源，保持副本数不变</td></tr>
+  <tr><td>不确定需要多少资源的新应用</td><td>VPA (Off 模式)</td><td>先用 VPA 推荐值，再手动调整</td></tr>
+  <tr><td>微服务 + 高可用</td><td>HPA + VPA</td><td>HPA 管副本数，VPA 优化资源配置</td></tr>
+</table>
+
+<h4>资源管理全景图</h4>
+<div class="diagram">┌──────────────────── K8S 资源管理体系 ────────────────────┐
+│                                                          │
+│  <span class="hl3">Pod 级别</span>                                               │
+│  └─ resources.requests / limits  → 单个容器的资源控制     │
+│                                                          │
+│  <span class="hl">Namespace 级别</span>                                          │
+│  ├─ LimitRange      → 单个 Pod/容器的默认值和范围限制     │
+│  └─ ResourceQuota   → 整个命名空间的资源总量配额          │
+│                                                          │
+│  <span class="hl2">自动伸缩</span>                                                │
+│  ├─ HPA → 根据指标自动调整 Pod 副本数（水平）            │
+│  └─ VPA → 根据历史数据自动调整 Pod 资源配置（垂直）      │
+│                                                          │
+│  <span class="hl2">层层保护</span>：requests/limits → LimitRange → ResourceQuota  │
+│  → 确保集群资源公平分配，防止资源争抢                     │
+└──────────────────────────────────────────────────────────┘</div>
+
+<div class="arch-interactive">
+  <div class="arch-node" onclick="showDesc(this, 'Requests：Pod 的最低资源保证。调度器根据 requests 决定 Pod 放到哪个 Node。设太大浪费资源，设太小可能性能不足。')">Requests</div>
+  <div class="arch-node" onclick="showDesc(this, 'Limits：Pod 的资源使用上限。超过内存 limit 会被 OOMKilled，超过 CPU limit 会被限速（throttle）。')">Limits</div>
+  <div class="arch-node" onclick="showDesc(this, 'LimitRange：命名空间级别的策略，为没有设置 resources 的 Pod 自动注入默认值，并限制单个 Pod 的资源范围。')">LimitRange</div>
+  <div class="arch-node" onclick="showDesc(this, 'ResourceQuota：命名空间级别的总量控制。限制整个命名空间能使用的 CPU、内存、Pod 数量等资源总和。')">ResourceQuota</div>
+  <div class="arch-node" onclick="showDesc(this, 'HPA：水平自动伸缩器。根据 CPU、内存或自定义指标自动增减 Pod 副本数。需要 Metrics Server。')">HPA</div>
+  <div class="arch-node" onclick="showDesc(this, 'VPA：垂直自动伸缩器。分析 Pod 历史资源使用情况，自动推荐或调整 requests/limits。需要额外安装。')">VPA</div>
+  <div class="arch-desc" id="arch-desc-box-8"></div>
+</div>
+
+<div class="callout tip">
+  <strong>一句话总结：</strong>requests/limits 管单个 Pod，LimitRange 设默认值，ResourceQuota 管总量，HPA/VPA 自动调优。层层设防，资源不慌。
+</div>
+
+<div class="quiz-section" id="quiz-8">
+  <h3>课后测验</h3>
+  <div id="quiz-container-8"></div>
+  <button class="quiz-btn" id="quiz-submit-8" onclick="submitQuiz(8)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-8"></div>
+</div>
+
+
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(7)">&larr; 上一课</button>
+  <button class="nav-btn primary" onclick="goToLesson(9)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 9 ================= -->
+<div class="lesson" id="lesson-9">
+<h2>第九课：RBAC 与安全</h2>
+<p style="color:var(--text2)">认证、鉴权、准入控制 — 守护你的集群安全</p>
+
+<h3>1. K8S 安全模型概览</h3>
+<p>在 K8S 中，每一个 API 请求都要经过<strong>三道安全关卡</strong>，就像进入一栋办公大楼：先刷门禁卡（认证）→ 再查权限表（鉴权）→ 最后安检（准入控制）。</p>
+
+<div class="diagram">
+  用户/Pod 发起 API 请求
+        │
+        ▼
+┌───────────────────┐
+│ <span class="hl">① 认证 (AuthN)</span>     │  ← 你是谁？（证书/Token/OIDC）
+│   "出示你的身份证" │
+└───────┬───────────┘
+        │ ✅ 身份确认
+        ▼
+┌───────────────────┐
+│ <span class="hl2">② 鉴权 (AuthZ)</span>     │  ← 你能干什么？（RBAC / ABAC / Webhook）
+│   "查看你的权限表" │
+└───────┬───────────┘
+        │ ✅ 有权限
+        ▼
+┌───────────────────┐
+│ <span class="hl3">③ 准入控制</span>         │  ← 请求合规吗？（Webhook / PSS / ResourceQuota）
+│ <span class="hl3">(Admission Ctrl)</span>  │
+│   "安检 + 改造"    │
+└───────┬───────────┘
+        │ ✅ 通过
+        ▼
+  ┌──────────┐
+  │ <span class="hl">API 执行</span> │  → 写入 etcd，操作生效
+  └──────────┘
+</div>
+
+<table>
+  <tr><th>关卡</th><th>作用</th><th>类比</th><th>常用方式</th></tr>
+  <tr><td><code>认证 (Authentication)</code></td><td>确认请求者身份</td><td>出示身份证</td><td>X.509 证书、ServiceAccount Token、OIDC</td></tr>
+  <tr><td><code>鉴权 (Authorization)</code></td><td>检查是否有权限</td><td>查访客权限表</td><td><strong>RBAC</strong>（最常用）、ABAC、Webhook</td></tr>
+  <tr><td><code>准入控制 (Admission)</code></td><td>校验/修改请求内容</td><td>安检 + 贴标签</td><td>ValidatingWebhook、MutatingWebhook、PSS</td></tr>
+</table>
+
+<div class="callout">
+  <strong>重点：</strong>本课重点讲的 RBAC 属于第二关 — 鉴权。它是 K8S 中最常用、最重要的权限管理机制。
+</div>
+
+<h3>2. ServiceAccount — Pod 的身份证</h3>
+<p>人通过 kubectl 访问 K8S 时，使用的是<strong>用户账户（User Account）</strong>。而 Pod 内的进程访问 K8S API 时，使用的是 <strong>ServiceAccount（SA）</strong>。</p>
+
+<div class="diagram">
+<span class="hl">人类用户</span>                              <span class="hl2">Pod 内进程</span>
+  │                                       │
+  │ kubectl / API 调用                    │ 调用 K8S API
+  │ 使用 kubeconfig 中的证书              │ 使用 ServiceAccount Token
+  ▼                                       ▼
+┌──────────────────────────────────────────────┐
+│                  <span class="hl3">API Server</span>                   │
+│         认证 → 鉴权 → 准入控制                │
+└──────────────────────────────────────────────┘
+</div>
+
+<h4>默认 ServiceAccount</h4>
+<p>每个 Namespace 自动创建一个名为 <code>default</code> 的 ServiceAccount。如果你不指定，Pod 就用它。但默认 SA 通常<strong>没有任何额外权限</strong>。</p>
+
+<h4>创建自定义 ServiceAccount</h4>
+<pre><code># sa.yaml — 创建一个专用 SA
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: my-app-sa
+  namespace: default</code></pre>
+
+<h4>在 Pod 中使用 ServiceAccount</h4>
+<pre><code># pod-with-sa.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-app
+spec:
+  serviceAccountName: my-app-sa    # ★ 指定使用哪个 SA
+  containers:
+  - name: app
+    image: my-app:1.0
+    ports:
+    - containerPort: 8080</code></pre>
+
+<div class="callout tip">
+  <strong>最佳实践：</strong>为每个应用创建独立的 ServiceAccount，不要共用 default。这样可以精确控制每个应用的权限（最小权限原则）。
+</div>
+
+<h3>3. RBAC 四大对象</h3>
+<p>RBAC（Role-Based Access Control，基于角色的访问控制）的核心思想很简单：<strong>定义角色（权限集合），然后把角色分配给用户/SA</strong>。</p>
+
+<div class="diagram">
+RBAC 就像公司的权限管理：
+
+  <span class="hl">Role</span> = 岗位职责          <span class="hl2">RoleBinding</span> = 任命书
+  "前端开发可以：           "张三 被任命为 前端开发"
+   读代码、提PR、            ───────────────────
+   部署测试环境"             把 Role 绑定给具体的人
+
+┌─────────────────────────────────────────────────────┐
+│                    RBAC 四大对象                      │
+├───────────────┬─────────────────────────────────────┤
+│  <span class="hl">命名空间级别</span>   │  <span class="hl3">集群级别</span>                          │
+│               │                                     │
+│  Role         │  ClusterRole                        │
+│  （NS 内权限） │  （集群级权限 / 跨 NS 权限）          │
+│               │                                     │
+│  RoleBinding  │  ClusterRoleBinding                 │
+│  （NS 内绑定） │  （集群级绑定）                       │
+└───────────────┴─────────────────────────────────────┘
+</div>
+
+<h4>3.1 Role — 命名空间内的权限</h4>
+<p>Role 定义在某个 Namespace 内，能做什么操作、操作什么资源。</p>
+<pre><code># role-pod-reader.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: default
+  name: pod-reader
+rules:
+- apiGroups: [""]            # "" 表示核心 API 组（Pod, Service 等）
+  resources: ["pods"]        # 资源类型
+  verbs: ["get", "watch", "list"]   # 允许的操作</code></pre>
+
+<div class="callout">
+  <strong>verbs 速查：</strong><code>get</code>（读单个）、<code>list</code>（列表）、<code>watch</code>（监听变化）、<code>create</code>（创建）、<code>update</code>（更新）、<code>patch</code>（部分更新）、<code>delete</code>（删除）
+</div>
+
+<h4>3.2 ClusterRole — 集群级权限</h4>
+<p>ClusterRole 不限于某个 Namespace，可用于集群级资源（如 Node、PV）或跨所有 Namespace。</p>
+<pre><code># clusterrole-node-reader.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: node-reader          # 注意：没有 namespace 字段
+rules:
+- apiGroups: [""]
+  resources: ["nodes"]       # Node 是集群级资源
+  verbs: ["get", "watch", "list"]
+- apiGroups: [""]
+  resources: ["pods"]        # 也可以包含 NS 级资源
+  verbs: ["get", "list"]     # 配合 ClusterRoleBinding = 所有 NS</code></pre>
+
+<h4>3.3 RoleBinding — 把角色绑定给用户</h4>
+<pre><code># rolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: read-pods-binding
+  namespace: default
+subjects:                         # ★ 绑定给谁
+- kind: ServiceAccount
+  name: my-app-sa                 # 绑定给 SA
+  namespace: default
+roleRef:                          # ★ 绑定哪个 Role
+  kind: Role
+  name: pod-reader                # 引用上面创建的 Role
+  apiGroup: rbac.authorization.k8s.io</code></pre>
+
+<h4>3.4 ClusterRoleBinding — 集群级绑定</h4>
+<pre><code># clusterrolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: read-nodes-global
+subjects:
+- kind: User
+  name: "alice"                   # 绑定给用户 alice
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: node-reader
+  apiGroup: rbac.authorization.k8s.io</code></pre>
+
+<h4>关系图：四大对象如何协作</h4>
+<div class="diagram">
+<span class="hl">┌──── 谁（Subject）────┐</span>     <span class="hl2">┌──── 绑定 ────────────┐</span>     <span class="hl3">┌──── 权限 ──────────┐</span>
+│                      │     │                      │     │                    │
+│  User: alice         │     │  <span class="hl2">RoleBinding</span>         │     │  <span class="hl3">Role</span>              │
+│  Group: dev-team     │────▶│  （NS 内绑定）        │────▶│  （NS 内权限）      │
+│  ServiceAccount: sa  │     │                      │     │  pods: get,list    │
+│                      │     │  <span class="hl2">ClusterRoleBinding</span>  │     │                    │
+│                      │────▶│  （集群级绑定）        │────▶│  <span class="hl3">ClusterRole</span>       │
+│                      │     │                      │     │  （集群级权限）      │
+└──────────────────────┘     └──────────────────────┘     └────────────────────┘
+
+常见组合方式：
+┌───────────────────────────────────────────────────────────────┐
+│  Role       + RoleBinding         = NS 内权限（最常用）        │
+│  ClusterRole + ClusterRoleBinding = 集群级权限                 │
+│  ClusterRole + RoleBinding        = 复用 ClusterRole 到单个 NS │
+└───────────────────────────────────────────────────────────────┘
+</div>
+
+<div class="callout tip">
+  <strong>小技巧：</strong>用 <code>kubectl auth can-i</code> 检查权限：<br>
+  <code>kubectl auth can-i get pods --as=system:serviceaccount:default:my-app-sa</code>
+</div>
+
+<h3>4. SecurityContext — Pod/容器安全配置</h3>
+<p>SecurityContext 控制 Pod 和容器的运行时安全属性，就像给容器戴上"安全帽"和"手套"。</p>
+
+<table>
+  <tr><th>配置项</th><th>作用</th><th>推荐值</th></tr>
+  <tr><td><code>runAsUser</code></td><td>指定运行容器的用户 UID</td><td>非 0（非 root）</td></tr>
+  <tr><td><code>runAsNonRoot</code></td><td>禁止以 root 运行</td><td><code>true</code></td></tr>
+  <tr><td><code>readOnlyRootFilesystem</code></td><td>根文件系统只读</td><td><code>true</code></td></tr>
+  <tr><td><code>allowPrivilegeEscalation</code></td><td>禁止提权</td><td><code>false</code></td></tr>
+  <tr><td><code>capabilities.drop</code></td><td>删除 Linux 能力</td><td><code>["ALL"]</code></td></tr>
+</table>
+
+<pre><code># secure-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: secure-app
+spec:
+  securityContext:                    # ★ Pod 级别安全配置
+    runAsUser: 1000                   # 以 UID 1000 运行
+    runAsGroup: 3000                  # 以 GID 3000 运行
+    fsGroup: 2000                     # 存储卷的组 ID
+  containers:
+  - name: app
+    image: my-app:1.0
+    securityContext:                  # ★ 容器级别安全配置
+      runAsNonRoot: true             # 不允许 root
+      readOnlyRootFilesystem: true   # 根文件系统只读
+      allowPrivilegeEscalation: false # 禁止提权
+      capabilities:
+        drop: ["ALL"]                # 删除所有 Linux capabilities
+    volumeMounts:
+    - name: tmp
+      mountPath: /tmp                # 需要写入？挂载 emptyDir
+  volumes:
+  - name: tmp
+    emptyDir: {}</code></pre>
+
+<div class="callout warn">
+  <strong>为什么不用 root？</strong>如果容器被攻破，root 权限意味着攻击者可以逃逸到宿主机。以非 root 运行是生产安全的第一道防线。
+</div>
+
+<div class="diagram">
+SecurityContext 作用范围：
+
+┌──────── Pod SecurityContext ────────┐
+│  runAsUser: 1000                   │  ← 对所有容器生效
+│  fsGroup: 2000                     │
+│                                    │
+│  ┌─ Container SecurityContext ──┐  │
+│  │  readOnlyRootFilesystem: true│  │  ← 仅对该容器生效
+│  │  capabilities.drop: ["ALL"]  │  │
+│  └──────────────────────────────┘  │
+│                                    │
+│  ┌─ Container SecurityContext ──┐  │
+│  │  （可以有不同配置）            │  │
+│  └──────────────────────────────┘  │
+└────────────────────────────────────┘
+  容器级配置 会覆盖 Pod 级配置
+</div>
+
+<h3>5. Pod Security Standards (PSS)</h3>
+<p>PSS 是 K8S 内置的 Pod 安全准入机制（替代已废弃的 PodSecurityPolicy），在 <strong>Namespace 级别</strong>强制执行安全策略。</p>
+
+<table>
+  <tr><th>级别</th><th>说明</th><th>适用场景</th></tr>
+  <tr><td><code>Privileged</code></td><td>不限制，允许所有操作</td><td>系统组件（kube-system）</td></tr>
+  <tr><td><code>Baseline</code></td><td>禁止已知的危险配置（如 hostNetwork、privileged 容器）</td><td>一般应用</td></tr>
+  <tr><td><code>Restricted</code></td><td>最严格，强制 runAsNonRoot、drop ALL capabilities 等</td><td>安全敏感应用</td></tr>
+</table>
+
+<div class="diagram">
+Pod Security Standards 三级安全：
+
+  <span class="hl">Privileged</span>      <span class="hl2">Baseline</span>          <span class="hl3">Restricted</span>
+  (完全放开)      (基本防护)         (最严格)
+
+  ┌──────┐       ┌──────┐          ┌──────┐
+  │ 🔓   │       │ 🔒   │          │ 🔒🔒 │
+  │ 无限制 │       │ 禁止  │          │ 强制  │
+  │      │       │ 特权  │          │ 非root │
+  │      │       │ 容器  │          │ 只读FS │
+  │      │       │ host* │          │ drop能力│
+  └──────┘       └──────┘          └──────┘
+  系统组件         普通应用           安全应用
+</div>
+
+<h4>配置 Namespace 级别的安全标准</h4>
+<p>通过给 Namespace 添加 <strong>Label</strong> 来启用 PSS：</p>
+<pre><code># 给 Namespace 配置 PSS
+# 模式: enforce（拒绝）/ audit（审计）/ warn（警告）
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: my-secure-ns
+  labels:
+    # enforce = 不合规的 Pod 直接被拒绝
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    # warn = 不合规的 Pod 会收到警告但不拒绝
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+    # audit = 记录到审计日志
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest</code></pre>
+
+<div class="callout tip">
+  <strong>渐进式启用策略：</strong>先用 <code>warn</code> 模式观察哪些 Pod 不合规，修复后再切换到 <code>enforce</code> 模式，避免一刀切导致服务中断。
+</div>
+
+<h3>6. 网络安全 — NetworkPolicy 回顾</h3>
+<p>在第五课中我们简单介绍了 NetworkPolicy。这里从安全角度深入：默认情况下，K8S 集群内<strong>所有 Pod 之间都能互通</strong>，这在安全上是不够的。</p>
+
+<div class="diagram">
+<span class="hl3">默认网络</span>（无 NetworkPolicy）：
+┌───┐    ┌───┐    ┌───┐    ┌───┐
+│Web│◄──▶│API│◄──▶│ DB│◄──▶│Log│    所有 Pod 自由通信
+└───┘    └───┘    └───┘    └───┘    ← 攻破一个就能访问全部！
+
+<span class="hl2">安全网络</span>（使用 NetworkPolicy）：
+┌───┐    ┌───┐    ┌───┐    ┌───┐
+│Web│───▶│API│───▶│ DB│    │Log│
+└───┘    └───┘    └───┘    └───┘
+  │         ▲                 ▲
+  └─────────┘ Web→API ✓      │
+         API→DB  ✓   DB→Web ✗ │
+         Web→DB  ✗            │
+         全部───▶Log ✓ ───────┘
+</div>
+
+<pre><code># networkpolicy-deny-all.yaml — 先拒绝所有，再逐个放行
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-all
+  namespace: production
+spec:
+  podSelector: {}           # 匹配所有 Pod
+  policyTypes:
+  - Ingress
+  - Egress                  # 入站+出站 全部拒绝</code></pre>
+
+<pre><code># networkpolicy-allow-api.yaml — 允许 Web → API 的访问
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-web-to-api
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: api              # 目标：API Pod
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: web           # 来源：Web Pod
+    ports:
+    - port: 8080             # 只允许 8080 端口</code></pre>
+
+<div class="callout warn">
+  <strong>注意：</strong>NetworkPolicy 需要 CNI 插件支持（如 Calico、Cilium）。Flannel 不支持 NetworkPolicy！
+</div>
+
+<h3>7. Secret 安全最佳实践</h3>
+<p>第六课我们学了 Secret 的基本用法，但 <code>Secret 默认只是 Base64 编码，不是加密！</code> 生产环境需要更多安全措施：</p>
+
+<table>
+  <tr><th>措施</th><th>说明</th><th>难度</th></tr>
+  <tr><td>启用 etcd 加密</td><td>Secret 在 etcd 中静态加密存储</td><td>⭐⭐</td></tr>
+  <tr><td>RBAC 限制访问</td><td>只有需要的 SA 才能读取 Secret</td><td>⭐</td></tr>
+  <tr><td>外部 Secret 管理器</td><td>HashiCorp Vault / AWS Secrets Manager</td><td>⭐⭐⭐</td></tr>
+  <tr><td>避免在 YAML 中硬编码</td><td>用 SealedSecret 或 ExternalSecrets</td><td>⭐⭐</td></tr>
+  <tr><td>审计日志</td><td>记录谁在什么时候访问了 Secret</td><td>⭐⭐</td></tr>
+</table>
+
+<div class="diagram">
+Secret 安全架构：
+
+  ┌──── 应用 Pod ────┐
+  │  需要数据库密码    │
+  │       │           │
+  │       ▼           │
+  │  <span class="hl2">ExternalSecret</span>   │    ┌─────────────────────┐
+  │  (K8S Operator)   │───▶│ <span class="hl3">Vault / AWS SM</span>      │
+  │       │           │    │  真正存储密钥的地方  │
+  │       ▼           │    │  自动轮换           │
+  │  K8S Secret       │    │  访问审计           │
+  │  (自动同步)        │    └─────────────────────┘
+  └───────────────────┘
+
+  好处：
+  ✅ 密钥不存在 Git 仓库中
+  ✅ 支持自动轮换
+  ✅ 集中管理所有密钥
+  ✅ 完整的审计日志
+</div>
+
+<div class="callout">
+  <strong>启用 etcd 静态加密：</strong>在 API Server 配置 <code>--encryption-provider-config</code> 参数，指定加密配置文件。这样 Secret 在写入 etcd 时会被加密。
+</div>
+
+<h3>8. 安全配置检查清单</h3>
+<table>
+  <tr><th>#</th><th>检查项</th><th>状态</th></tr>
+  <tr><td>1</td><td>Pod 使用独立的 ServiceAccount</td><td>□</td></tr>
+  <tr><td>2</td><td>RBAC 遵循最小权限原则</td><td>□</td></tr>
+  <tr><td>3</td><td>容器以非 root 用户运行</td><td>□</td></tr>
+  <tr><td>4</td><td>启用 readOnlyRootFilesystem</td><td>□</td></tr>
+  <tr><td>5</td><td>Namespace 配置了 Pod Security Standards</td><td>□</td></tr>
+  <tr><td>6</td><td>NetworkPolicy 限制了不必要的网络通信</td><td>□</td></tr>
+  <tr><td>7</td><td>Secret 使用外部管理器或 etcd 加密</td><td>□</td></tr>
+  <tr><td>8</td><td>定期审计 RBAC 权限</td><td>□</td></tr>
+</table>
+
+<div class="quiz-section" id="quiz-9">
+  <h3>课后测验</h3>
+  <div id="quiz-container-9"></div>
+  <button class="quiz-btn" id="quiz-submit-9" onclick="submitQuiz(9)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-9"></div>
+</div>
+
+
+
+
+
+
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(8)">&larr; 上一课</button>
+  <button class="nav-btn primary" onclick="goToLesson(10)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 10 ================= -->
+<div class="lesson" id="lesson-10">
+<h2>第十课：Helm 与包管理</h2>
+<p style="color:var(--text2)">告别手动管理 YAML，拥抱 K8S 包管理器</p>
+
+<h3>1. 为什么需要 Helm？</h3>
+<p>想象一下：你的一个微服务应用需要 Deployment + Service + ConfigMap + Secret + Ingress + HPA + PVC… 每个都是一份 YAML。一个应用就是 7~8 个文件，10 个微服务就是 70~80 个 YAML！</p>
+
+<div class="diagram">
+<span class="hl3">没有 Helm 的世界</span>：                    <span class="hl2">有 Helm 的世界</span>：
+
+  deployment-web.yaml                 $ helm install my-app ./my-chart \
+  service-web.yaml                        --set replicas=3 \
+  configmap-web.yaml                      --set image.tag=v2.0
+  secret-web.yaml
+  ingress-web.yaml                    一条命令搞定！✅
+  hpa-web.yaml
+  pvc-web.yaml
+  deployment-api.yaml                 想更新？
+  service-api.yaml                    $ helm upgrade my-app ./my-chart \
+  ...（还有 50 多个文件）                   --set image.tag=v2.1
+
+  手动管理 70+ 个文件 😱               想回滚？
+  不同环境怎么办？                     $ helm rollback my-app 1
+  复制一套改？容易出错！
+                                      不同环境？
+                                      $ helm install ... -f prod-values.yaml
+                                      $ helm install ... -f dev-values.yaml
+</div>
+
+<div class="callout">
+  <strong>一句话：</strong>Helm 之于 K8S，就像 <code>apt/yum</code> 之于 Linux，<code>npm</code> 之于 Node.js — 它是 K8S 的<strong>包管理器</strong>。
+</div>
+
+<h3>2. Helm 三大概念</h3>
+<table>
+  <tr><th>概念</th><th>说明</th><th>类比</th></tr>
+  <tr><td><code>Chart</code></td><td>应用的打包格式，包含所有 K8S 资源模板</td><td>一个 <code>.deb</code> / <code>.rpm</code> 安装包</td></tr>
+  <tr><td><code>Release</code></td><td>Chart 的一个运行实例，可以有多个</td><td>安装了的软件实例</td></tr>
+  <tr><td><code>Repository</code></td><td>存放 Chart 的仓库</td><td><code>apt源</code> / <code>npm registry</code></td></tr>
+</table>
+
+<div class="diagram">
+┌── <span class="hl">Repository</span> ──────────────────────────────┐
+│                                             │
+│  ┌─ Chart: nginx ─┐  ┌─ Chart: redis ─┐   │
+│  │  模板 + 默认值   │  │  模板 + 默认值  │   │
+│  │  version: 1.2.0 │  │  version: 3.0.1│   │
+│  └────────┬────────┘  └────────────────┘   │
+│           │                                 │
+└───────────┼─────────────────────────────────┘
+            │
+            │ helm install
+            ▼
+  ┌── <span class="hl2">Release: my-nginx</span> ──┐  ┌── <span class="hl2">Release: prod-nginx</span> ──┐
+  │  同一个 Chart            │  │  同一个 Chart              │
+  │  不同的 values            │  │  不同的 values              │
+  │  replicas: 1             │  │  replicas: 5               │
+  │  → 部署到 dev namespace   │  │  → 部署到 prod namespace    │
+  └──────────────────────────┘  └────────────────────────────┘
+</div>
+
+<h3>3. Chart 目录结构详解</h3>
+<div class="diagram">
+<span class="hl">my-chart/</span>
+├── <span class="hl2">Chart.yaml</span>          # Chart 的元信息（名称、版本、描述）
+├── <span class="hl2">values.yaml</span>         # 默认配置值（用户可覆盖）
+├── <span class="hl3">templates/</span>           # K8S 资源模板目录
+│   ├── deployment.yaml  # Deployment 模板
+│   ├── service.yaml     # Service 模板
+│   ├── ingress.yaml     # Ingress 模板
+│   ├── configmap.yaml   # ConfigMap 模板
+│   ├── _helpers.tpl     # 模板辅助函数
+│   ├── hpa.yaml         # HPA 模板
+│   ├── NOTES.txt        # 安装后显示的提示信息
+│   └── tests/           # 测试文件目录
+│       └── test-connection.yaml
+├── charts/              # 依赖的子 Chart
+├── .helmignore          # 打包时忽略的文件
+└── README.md            # 文档
+</div>
+
+<h4>Chart.yaml 示例</h4>
+<pre><code># Chart.yaml
+apiVersion: v2                  # Helm 3 使用 v2
+name: my-web-app                # Chart 名称
+description: 一个示例 Web 应用
+type: application               # application 或 library
+version: 0.1.0                  # Chart 版本（每次修改 Chart 都要更新）
+appVersion: "1.16.0"            # 应用版本（对应你的 app 镜像版本）
+dependencies:                   # 依赖的其他 Chart
+- name: redis
+  version: "17.x.x"
+  repository: "https://charts.bitnami.com/bitnami"</code></pre>
+
+<h4>values.yaml 示例</h4>
+<pre><code># values.yaml — 默认配置
+replicaCount: 2
+
+image:
+  repository: nginx
+  tag: "1.24"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  hostname: ""
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10</code></pre>
+
+<h3>4. 模板语法详解</h3>
+<p>Helm 模板使用 Go 的 <code>text/template</code> 语法，用 <code>{{ }}</code> 包裹表达式。</p>
+
+<h4>基本语法</h4>
+<pre><code># templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-web       # Release 名称
+  labels:
+    app: {{ .Chart.Name }}            # Chart 名称
+    version: {{ .Chart.AppVersion }}  # 应用版本
+spec:
+  replicas: {{ .Values.replicaCount }}  # 从 values.yaml 读取
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}
+    spec:
+      containers:
+      - name: {{ .Chart.Name }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        ports:
+        - containerPort: {{ .Values.service.port }}</code></pre>
+
+<div class="callout">
+  <strong>常用内置对象：</strong><br>
+  <code>{{ .Values.xxx }}</code> — 来自 values.yaml 的值<br>
+  <code>{{ .Release.Name }}</code> — Release 名称<br>
+  <code>{{ .Release.Namespace }}</code> — 安装的 Namespace<br>
+  <code>{{ .Chart.Name }}</code> — Chart 名称<br>
+  <code>{{ .Chart.AppVersion }}</code> — 应用版本
+</div>
+
+<h4>条件判断 if/else</h4>
+<pre><code># 根据 values 决定是否创建 Ingress
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-ingress
+spec:
+  rules:
+  - host: {{ .Values.ingress.hostname }}
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ .Release.Name }}-svc
+            port:
+              number: {{ .Values.service.port }}
+{{- end }}</code></pre>
+
+<h4>循环 range</h4>
+<pre><code># values.yaml 中:
+# env:
+#   - name: DB_HOST
+#     value: "mysql.default"
+#   - name: LOG_LEVEL
+#     value: "info"
+
+# 模板中使用 range 循环:
+        env:
+        {{- range .Values.env }}
+        - name: {{ .name }}
+          value: {{ .value | quote }}
+        {{- end }}</code></pre>
+
+<div class="callout tip">
+  <strong>调试模板：</strong>使用 <code>helm template ./my-chart</code> 可以渲染模板但不部署，非常适合检查生成的 YAML 是否正确。
+</div>
+
+<h3>5. Helm 常用命令速查</h3>
+<table>
+  <tr><th>命令</th><th>作用</th><th>示例</th></tr>
+  <tr><td><code>helm install</code></td><td>安装 Chart</td><td><code>helm install my-nginx bitnami/nginx</code></td></tr>
+  <tr><td><code>helm upgrade</code></td><td>升级 Release</td><td><code>helm upgrade my-nginx bitnami/nginx --set replicaCount=3</code></td></tr>
+  <tr><td><code>helm rollback</code></td><td>回滚到历史版本</td><td><code>helm rollback my-nginx 1</code></td></tr>
+  <tr><td><code>helm uninstall</code></td><td>卸载 Release</td><td><code>helm uninstall my-nginx</code></td></tr>
+  <tr><td><code>helm list</code></td><td>列出所有 Release</td><td><code>helm list -A</code></td></tr>
+  <tr><td><code>helm repo add</code></td><td>添加 Chart 仓库</td><td><code>helm repo add bitnami https://charts.bitnami.com/bitnami</code></td></tr>
+  <tr><td><code>helm repo update</code></td><td>更新仓库索引</td><td><code>helm repo update</code></td></tr>
+  <tr><td><code>helm search repo</code></td><td>搜索仓库中的 Chart</td><td><code>helm search repo nginx</code></td></tr>
+  <tr><td><code>helm show values</code></td><td>查看 Chart 默认 values</td><td><code>helm show values bitnami/nginx</code></td></tr>
+  <tr><td><code>helm template</code></td><td>渲染模板（不部署）</td><td><code>helm template my-nginx ./my-chart</code></td></tr>
+  <tr><td><code>helm create</code></td><td>创建 Chart 脚手架</td><td><code>helm create my-app</code></td></tr>
+  <tr><td><code>helm package</code></td><td>打包 Chart 为 .tgz</td><td><code>helm package ./my-chart</code></td></tr>
+  <tr><td><code>helm history</code></td><td>查看 Release 历史</td><td><code>helm history my-nginx</code></td></tr>
+</table>
+
+<h3>6. 实战：用 Helm 部署 Nginx</h3>
+<p>跟着下面的步骤，用 Helm 部署一个 Nginx 到集群中：</p>
+
+<h4>Step 1: 添加 Bitnami 仓库</h4>
+<pre><code># 添加 Bitnami 仓库（最大的 Helm Chart 仓库之一）
+$ helm repo add bitnami https://charts.bitnami.com/bitnami
+
+# 更新仓库索引
+$ helm repo update
+
+# 搜索 Nginx Chart
+$ helm search repo nginx
+NAME                  CHART VERSION   APP VERSION   DESCRIPTION
+bitnami/nginx         15.4.0          1.25.3        NGINX Open Source for Kubernetes</code></pre>
+
+<h4>Step 2: 查看默认配置</h4>
+<pre><code># 查看 Chart 的所有可配置项
+$ helm show values bitnami/nginx | head -30
+## @param replicaCount Number of NGINX replicas to deploy
+replicaCount: 1
+## @param image.repository NGINX image repository
+image:
+  repository: docker.io/bitnami/nginx
+  tag: 1.25.3-debian-11-r0
+...</code></pre>
+
+<h4>Step 3: 安装（使用默认值）</h4>
+<pre><code># 安装，Release 名称为 my-nginx
+$ helm install my-nginx bitnami/nginx
+
+# 查看已安装的 Release
+$ helm list
+NAME       NAMESPACE   REVISION   STATUS     CHART          APP VERSION
+my-nginx   default     1          deployed   nginx-15.4.0   1.25.3</code></pre>
+
+<h4>Step 4: 自定义 values 覆盖</h4>
+<pre><code># 方式一：命令行 --set
+$ helm install my-nginx bitnami/nginx \
+    --set replicaCount=3 \
+    --set service.type=NodePort
+
+# 方式二：自定义 values 文件（推荐）
+# 创建 my-values.yaml
+replicaCount: 3
+service:
+  type: NodePort
+  nodePorts:
+    http: 30080
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+# 用 -f 指定 values 文件安装
+$ helm install my-nginx bitnami/nginx -f my-values.yaml</code></pre>
+
+<h4>Step 5: 升级与回滚</h4>
+<pre><code># 升级：修改副本数
+$ helm upgrade my-nginx bitnami/nginx -f my-values.yaml --set replicaCount=5
+
+# 查看历史版本
+$ helm history my-nginx
+REVISION   UPDATED       STATUS       CHART          DESCRIPTION
+1          2024-01-01    superseded   nginx-15.4.0   Install complete
+2          2024-01-02    deployed     nginx-15.4.0   Upgrade complete
+
+# 回滚到版本 1
+$ helm rollback my-nginx 1
+
+# 卸载
+$ helm uninstall my-nginx</code></pre>
+
+<div class="callout tip">
+  <strong>小技巧：</strong>安装前先用 <code>--dry-run</code> 预览会生成什么：<code>helm install my-nginx bitnami/nginx --dry-run</code>
+</div>
+
+<h3>7. 创建自己的 Chart</h3>
+<h4>Step 1: 脚手架</h4>
+<pre><code># 创建 Chart 脚手架
+$ helm create my-app
+
+# 查看生成的目录结构
+$ tree my-app/
+my-app/
+├── Chart.yaml
+├── values.yaml
+├── templates/
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   ├── ingress.yaml
+│   ├── hpa.yaml
+│   ├── serviceaccount.yaml
+│   ├── _helpers.tpl
+│   ├── NOTES.txt
+│   └── tests/
+│       └── test-connection.yaml
+├── charts/
+└── .helmignore</code></pre>
+
+<h4>Step 2: 修改 values.yaml</h4>
+<pre><code># values.yaml — 根据你的应用修改
+replicaCount: 2
+
+image:
+  repository: my-registry/my-app
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+env:
+  - name: DB_HOST
+    value: "mysql.default.svc"
+  - name: APP_ENV
+    value: "production"</code></pre>
+
+<h4>Step 3: 修改模板</h4>
+<pre><code># templates/deployment.yaml 中添加环境变量
+        env:
+        {{- range .Values.env }}
+        - name: {{ .name }}
+          value: {{ .value | quote }}
+        {{- end }}</code></pre>
+
+<h4>Step 4: 测试、打包、发布</h4>
+<pre><code># 本地渲染测试
+$ helm template my-app ./my-app
+
+# 语法检查
+$ helm lint ./my-app
+==> Linting ./my-app
+[INFO] Chart.yaml: icon is recommended
+1 chart(s) linted, 0 chart(s) failed
+
+# 打包成 .tgz
+$ helm package ./my-app
+Successfully packaged chart and saved it to: my-app-0.1.0.tgz
+
+# 推送到 OCI 仓库（Helm 3.8+）
+$ helm push my-app-0.1.0.tgz oci://my-registry.example.com/charts</code></pre>
+
+<div class="diagram">
+创建 Chart 的完整流程：
+
+  <span class="hl">helm create</span>     <span class="hl2">修改模板</span>       <span class="hl3">测试</span>          发布
+  ─────────▶   ─────────▶   ─────────▶   ─────────▶
+  生成脚手架    values.yaml   helm template  helm package
+               templates/    helm lint      helm push
+               Chart.yaml    helm install
+                             --dry-run
+</div>
+
+<h3>8. 常用 Helm Chart 仓库</h3>
+<table>
+  <tr><th>仓库</th><th>地址</th><th>常用 Chart</th></tr>
+  <tr><td><code>Bitnami</code></td><td>charts.bitnami.com/bitnami</td><td>Nginx、MySQL、Redis、PostgreSQL、Kafka</td></tr>
+  <tr><td><code>ingress-nginx</code></td><td>kubernetes.github.io/ingress-nginx</td><td>Nginx Ingress Controller</td></tr>
+  <tr><td><code>cert-manager</code></td><td>charts.jetstack.io</td><td>TLS 证书自动管理</td></tr>
+  <tr><td><code>prometheus</code></td><td>prometheus-community.github.io/helm-charts</td><td>Prometheus、Grafana 监控栈</td></tr>
+  <tr><td><code>argo</code></td><td>argoproj.github.io/argo-helm</td><td>ArgoCD（GitOps）</td></tr>
+  <tr><td><code>elastic</code></td><td>helm.elastic.co</td><td>Elasticsearch、Kibana</td></tr>
+</table>
+
+<pre><code># 常用仓库添加命令
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+helm repo add jetstack https://charts.jetstack.io
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update</code></pre>
+
+<h3>9. Kustomize 简介 — 与 Helm 的对比</h3>
+<p>Kustomize 是 K8S 内置的另一种配置管理工具（<code>kubectl</code> 直接支持），它的思路和 Helm 不同：</p>
+
+<div class="diagram">
+<span class="hl">Helm 思路</span>：模板化                 <span class="hl2">Kustomize 思路</span>：覆盖/补丁
+
+  values.yaml                       base/
+  ──────────────                      deployment.yaml  (原始 YAML)
+  replicas: 3                         service.yaml
+  image: nginx:1.25
+                                    overlays/prod/
+  templates/                          kustomization.yaml
+  ──────────────                      ├── 改 replicas: 10
+  deployment.yaml (带 {{ }})          └── 改 image: nginx:1.25-prod
+  service.yaml (带 {{ }})
+                                    overlays/dev/
+  渲染出最终 YAML                      kustomization.yaml
+                                      ├── 改 replicas: 1
+                                      └── 改 resources limits
+</div>
+
+<table>
+  <tr><th>对比项</th><th>Helm</th><th>Kustomize</th></tr>
+  <tr><td>方式</td><td>模板引擎（Go template）</td><td>覆盖/补丁（overlay/patch）</td></tr>
+  <tr><td>学习成本</td><td>较高（需学模板语法）</td><td>较低（纯 YAML）</td></tr>
+  <tr><td>打包分发</td><td>✅ 支持（Chart 仓库）</td><td>❌ 不支持</td></tr>
+  <tr><td>版本管理</td><td>✅ Release 版本 + 回滚</td><td>❌ 需配合 Git</td></tr>
+  <tr><td>社区生态</td><td>丰富（大量现成 Chart）</td><td>较少</td></tr>
+  <tr><td>内置支持</td><td>需安装 Helm CLI</td><td>kubectl 内置 <code>-k</code> 参数</td></tr>
+  <tr><td>适合场景</td><td>打包分发、复杂应用</td><td>内部多环境配置差异管理</td></tr>
+</table>
+
+<pre><code># Kustomize 示例：
+# base/kustomization.yaml
+resources:
+  - deployment.yaml
+  - service.yaml
+
+# overlays/prod/kustomization.yaml
+resources:
+  - ../../base
+patchesStrategicMerge:
+  - increase-replicas.yaml
+namePrefix: prod-
+namespace: production
+
+# 使用 kubectl 直接部署：
+$ kubectl apply -k overlays/prod/</code></pre>
+
+<div class="callout">
+  <strong>如何选择？</strong><br>
+  • 如果你要<strong>打包分发</strong>给别人用 → 用 <strong>Helm</strong><br>
+  • 如果你只是内部项目<strong>管理多环境差异</strong> → 用 <strong>Kustomize</strong><br>
+  • 两者也可以<strong>结合使用</strong>：用 Helm 生成基础 YAML，再用 Kustomize 做环境差异覆盖
+</div>
+
+<div class="quiz-section" id="quiz-10">
+  <h3>课后测验</h3>
+  <div id="quiz-container-10"></div>
+  <button class="quiz-btn" id="quiz-submit-10" onclick="submitQuiz(10)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-10"></div>
+</div>
+
+
+
+
+
+
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(9)">&larr; 上一课</button>
+  <button class="nav-btn primary" onclick="goToLesson(11)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 11 ================= -->
+<div class="lesson" id="lesson-11">
+<h2>第十一课：监控与日志</h2>
+<p style="color:var(--text2)">可观测性三大支柱 — Metrics, Logs, Traces</p>
+
+<h3>1. 为什么需要可观测性？</h3>
+<p>没有监控的集群就像闭着眼开车。<strong>可观测性（Observability）</strong>让你看清集群内部发生了什么。</p>
+<div class="diagram">没有监控：                          有监控：
+
+  "线上挂了！"                       告警: Pod 重启 3 次
+  "哪个服务？"                       原因: OOMKilled (内存超限)
+  "不知道..."                        建议: 增加 memory limits
+  "什么时候开始的？"                  时间线: 14:32 开始, 已持续 5 分钟
+  "也不知道..."                       影响: 3 个 Pod, 用户请求错误率 2.3%
+
+  <span class="hl3">盲人摸象</span>                          <span class="hl2">了如指掌</span></div>
+
+<h4>可观测性三大支柱</h4>
+<table>
+  <tr><th>支柱</th><th>回答的问题</th><th>工具</th></tr>
+  <tr><td><strong>Metrics（指标）</strong></td><td>发生了什么？CPU 多少？请求量多大？</td><td>Prometheus + Grafana</td></tr>
+  <tr><td><strong>Logs（日志）</strong></td><td>为什么发生？错误详情是什么？</td><td>EFK / Loki</td></tr>
+  <tr><td><strong>Traces（链路追踪）</strong></td><td>在哪里发生？请求经过了哪些服务？</td><td>Jaeger / Zipkin</td></tr>
+</table>
+<div class="diagram">三大支柱的关系：
+
+  <span class="hl">Metrics</span>: "错误率从 0.1% 升到 5%"     → 发现问题
+      │
+      ▼
+  <span class="hl2">Logs</span>:    "NullPointerException at ..."  → 定位原因
+      │
+      ▼
+  <span class="hl3">Traces</span>:  "请求在 order-svc → pay-svc 间超时" → 追踪链路</div>
+
+<h3>2. Metrics Server — 内置轻量监控</h3>
+<p>K8S 自带的资源监控组件，提供 CPU 和内存使用数据：</p>
+<pre><code><span style="color:var(--text2)"># 查看 Node 资源使用</span>
+$ kubectl top nodes
+NAME        CPU(cores)   CPU%   MEMORY(bytes)   MEMORY%
+worker-01   892m         23%    3456Mi          45%
+worker-02   456m         12%    2345Mi          30%
+
+<span style="color:var(--text2)"># 查看 Pod 资源使用</span>
+$ kubectl top pods
+NAME                      CPU(cores)   MEMORY(bytes)
+my-web-6d8f7b5d4c-abc12   45m          128Mi
+my-web-6d8f7b5d4c-def34   38m          115Mi
+
+<span style="color:var(--text2)"># 安装 Metrics Server（如果没有）</span>
+$ kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml</code></pre>
+<div class="callout tip">
+  <strong>Metrics Server 是 HPA 自动伸缩的基础！</strong>没有它，HPA 无法获取 CPU/内存数据来做伸缩决策。
+</div>
+
+<h3>3. Prometheus — 指标采集与存储</h3>
+<div class="diagram"><span class="hl">Prometheus 架构</span>：
+
+  ┌──────────────────────────────────────────────────┐
+  │                                                  │
+  │  ┌─────────────┐    <span class="hl">Pull（主动拉取）</span>             │
+  │  │ Prometheus  │◄──── /metrics ──── App Pod 1   │
+  │  │   Server    │◄──── /metrics ──── App Pod 2   │
+  │  │             │◄──── /metrics ──── Node Exporter│
+  │  │  (存储+查询) │                                 │
+  │  └──────┬──────┘                                 │
+  │         │                                        │
+  │    ┌────┴────┐                                   │
+  │    ▼         ▼                                   │
+  │ <span class="hl2">Grafana</span>   <span class="hl3">AlertManager</span>                       │
+  │ (可视化)   (告警通知)                              │
+  │             │                                    │
+  │          Slack / Email / PagerDuty               │
+  └──────────────────────────────────────────────────┘</div>
+
+<div class="callout">
+  <strong>Pull vs Push 模式：</strong>Prometheus 使用 <strong>Pull 模式</strong>，主动去各个目标的 <code>/metrics</code> 端点拉取数据，而不是等应用推送。好处是 Prometheus 控制采集频率，且目标挂了能立即发现。
+</div>
+
+<h4>PromQL 查询基础</h4>
+<table>
+  <tr><th>查询</th><th>含义</th></tr>
+  <tr><td><code>container_cpu_usage_seconds_total</code></td><td>CPU 使用总量（原始计数器）</td></tr>
+  <tr><td><code>rate(http_requests_total[5m])</code></td><td>过去 5 分钟的请求速率（每秒）</td></tr>
+  <tr><td><code>sum(rate(http_requests_total[5m])) by (service)</code></td><td>按服务分组的请求速率</td></tr>
+  <tr><td><code>histogram_quantile(0.99, rate(http_duration_seconds_bucket[5m]))</code></td><td>P99 延迟</td></tr>
+</table>
+
+<h4>ServiceMonitor — 告诉 Prometheus 监控什么</h4>
+<pre><code><span style="color:var(--text2)"># servicemonitor.yaml</span>
+<span style="color:var(--accent)">apiVersion:</span> monitoring.coreos.com/v1
+<span style="color:var(--accent)">kind:</span> ServiceMonitor
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> my-app-monitor
+<span style="color:var(--accent)">spec:</span>
+  <span style="color:var(--accent)">selector:</span>
+    <span style="color:var(--accent)">matchLabels:</span>
+      <span style="color:var(--accent)">app:</span> my-web          <span style="color:var(--text2)"># 选择哪些 Service</span>
+  <span style="color:var(--accent)">endpoints:</span>
+  - <span style="color:var(--accent)">port:</span> metrics           <span style="color:var(--text2)"># Service 的端口名</span>
+    <span style="color:var(--accent)">interval:</span> 15s           <span style="color:var(--text2)"># 每 15 秒采集一次</span></code></pre>
+
+<h3>4. Grafana — 可视化仪表盘</h3>
+<p>Grafana 连接 Prometheus 作为数据源，用图表展示指标：</p>
+<div class="diagram">Grafana 常用 Dashboard：
+
+  ┌────────────────────────────────────────────┐
+  │  <span class="hl">K8S Cluster Overview</span>                      │
+  │  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐     │
+  │  │ CPU  │ │ MEM  │ │ Pods │ │ Net  │     │
+  │  │ 45%  │ │ 62%  │ │ 127  │ │ 1.2G │     │
+  │  └──────┘ └──────┘ └──────┘ └──────┘     │
+  │  ┌──────────────────────────────────┐     │
+  │  │  CPU Usage (per node)    ~~~~~~  │     │
+  │  │                         ~~~ ~~~  │     │
+  │  │                    ~~~~          │     │
+  │  └──────────────────────────────────┘     │
+  └────────────────────────────────────────────┘</div>
+<pre><code><span style="color:var(--text2)"># 用 Helm 一键部署 Prometheus + Grafana</span>
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm install monitoring prometheus-community/kube-prometheus-stack \
+  --namespace monitoring --create-namespace</code></pre>
+
+<h3>5. 日志收集架构</h3>
+<h4>EFK 栈</h4>
+<div class="diagram"><span class="hl">EFK 日志架构</span>：
+
+  ┌── Node 1 ──────────┐  ┌── Node 2 ──────────┐
+  │ Pod-A  Pod-B       │  │ Pod-C  Pod-D       │
+  │   │      │         │  │   │      │         │
+  │   ▼      ▼         │  │   ▼      ▼         │
+  │ <span class="hl3">Fluentd (DaemonSet)</span> │  │ <span class="hl3">Fluentd (DaemonSet)</span> │
+  │ 收集所有容器日志     │  │ 收集所有容器日志     │
+  └────────┬───────────┘  └────────┬───────────┘
+           │                       │
+           ▼                       ▼
+  ┌──────────────────────────────────┐
+  │  <span class="hl">Elasticsearch</span>                   │
+  │  存储 + 全文搜索                 │
+  └──────────────┬───────────────────┘
+                 │
+                 ▼
+  ┌──────────────────────────────────┐
+  │  <span class="hl2">Kibana</span>                          │
+  │  可视化 + 搜索界面               │
+  └──────────────────────────────────┘</div>
+
+<h4>日志方案对比</h4>
+<table>
+  <tr><th>方案</th><th>采集</th><th>存储</th><th>优点</th><th>缺点</th></tr>
+  <tr><td>EFK</td><td>Fluentd</td><td>Elasticsearch</td><td>功能强大，生态成熟</td><td>资源消耗大</td></tr>
+  <tr><td>ELK</td><td>Logstash</td><td>Elasticsearch</td><td>功能最全</td><td>Logstash 较重</td></tr>
+  <tr><td><strong>PLG</strong></td><td>Promtail</td><td><strong>Loki</strong></td><td>轻量，与 Grafana 集成好</td><td>不支持全文搜索</td></tr>
+</table>
+<div class="callout tip">
+  <strong>趋势：</strong>Loki + Grafana（PLG 栈）越来越流行，因为它轻量、便宜，且和 Prometheus/Grafana 完美集成。
+</div>
+
+<h3>6. kubectl 日志排查实战</h3>
+<pre><code><span style="color:var(--text2)"># 基本日志查看</span>
+kubectl logs my-pod                      <span style="color:var(--text2)"># 查看 Pod 日志</span>
+kubectl logs my-pod -c sidecar           <span style="color:var(--text2)"># 多容器 Pod 指定容器</span>
+kubectl logs my-pod -f                   <span style="color:var(--text2)"># 实时跟踪日志（tail -f）</span>
+kubectl logs my-pod --tail=100           <span style="color:var(--text2)"># 只看最后 100 行</span>
+kubectl logs my-pod <span style="color:var(--orange)">--previous</span>           <span style="color:var(--text2)"># ★ 查看崩溃前的日志</span>
+
+<span style="color:var(--text2)"># 排查 Pod 问题</span>
+kubectl describe pod my-pod              <span style="color:var(--text2)"># 看 Events 段！</span>
+kubectl get events --sort-by=.lastTimestamp  <span style="color:var(--text2)"># 全局事件排序</span>
+
+<span style="color:var(--text2)"># 进入容器调试</span>
+kubectl exec -it my-pod -- bash          <span style="color:var(--text2)"># 进入容器终端</span>
+kubectl exec -it my-pod -- curl localhost:8080/healthz
+
+<span style="color:var(--text2)"># 临时调试容器（原容器没有调试工具时）</span>
+kubectl debug my-pod -it --image=busybox <span style="color:var(--text2)"># 附加一个调试容器</span></code></pre>
+
+<div class="callout warn">
+  <strong>排查必看 Events！</strong> <code>kubectl describe pod</code> 输出底部的 Events 段包含了 K8S 调度、拉取镜像、健康检查等关键事件，是定位问题的第一步。
+</div>
+
+<h3>7. 告警（Alerting）</h3>
+<div class="diagram">告警流程：
+
+  <span class="hl">Prometheus</span>  ──(规则触发)──▶  <span class="hl3">AlertManager</span>  ──(路由+去重)──▶  通知渠道
+  监控指标                     管理告警                    │
+  评估告警规则                  分组/抑制/静默               ├▶ Slack
+                                                          ├▶ Email
+                                                          ├▶ PagerDuty
+                                                          └▶ Webhook</div>
+
+<h4>常见告警规则</h4>
+<table>
+  <tr><th>告警</th><th>PromQL 条件</th><th>含义</th></tr>
+  <tr><td>Pod 频繁重启</td><td><code>rate(kube_pod_container_status_restarts_total[15m]) > 0</code></td><td>15 分钟内有重启</td></tr>
+  <tr><td>CPU 使用率高</td><td><code>node_cpu_usage > 0.85</code></td><td>Node CPU 超过 85%</td></tr>
+  <tr><td>磁盘将满</td><td><code>node_filesystem_avail_bytes / node_filesystem_size_bytes < 0.1</code></td><td>磁盘剩余不足 10%</td></tr>
+  <tr><td>Pod Pending</td><td><code>kube_pod_status_phase{phase="Pending"} > 0 for 5m</code></td><td>Pod 卡在 Pending 超过 5 分钟</td></tr>
+</table>
+
+<h3>8. 监控最佳实践总结</h3>
+<div class="diagram">┌─────────────── 可观测性全景 ───────────────────┐
+│                                                │
+│  <span class="hl">Metrics</span>          <span class="hl2">Logs</span>           <span class="hl3">Traces</span>       │
+│  Prometheus      Loki/EFK       Jaeger        │
+│      │               │              │          │
+│      └───────────────┼──────────────┘          │
+│                      ▼                         │
+│               <span class="hl">Grafana（统一看板）</span>              │
+│                      │                         │
+│                      ▼                         │
+│              AlertManager（告警）               │
+│                      │                         │
+│              Slack / PagerDuty                  │
+└────────────────────────────────────────────────┘</div>
+
+<div class="quiz-section" id="quiz-11">
+  <h3>课后测验</h3>
+  <div id="quiz-container-11"></div>
+  <button class="quiz-btn" id="quiz-submit-11" onclick="submitQuiz(11)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-11"></div>
+</div>
+
+
+
+
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(10)">&larr; 上一课</button>
+  <button class="nav-btn primary" onclick="goToLesson(12)">下一课 &rarr;</button>
+</div>
+</div>
+
+
+<!-- ================= LESSON 12 ================= -->
+<div class="lesson" id="lesson-12">
+<h2>第十二课：CI/CD 与 GitOps</h2>
+<p style="color:var(--text2)">从代码到生产的自动化之路</p>
+
+<h3>1. 部署方式的演进</h3>
+<div class="diagram"><span class="hl3">传统部署</span>              <span class="hl">CI/CD</span>                  <span class="hl2">GitOps</span>
+
+  开发写代码             开发 push 代码          开发 push 代码
+    │                      │                      │
+  手动构建               CI 自动构建             CI 自动构建
+    │                      │                      │
+  SCP 到服务器            CI 推镜像               CI 推镜像
+    │                      │                      │
+  手动重启               CD kubectl apply        CD 更新 Git YAML
+    │                      │                      │
+  祈祷没问题             自动部署                <span class="hl2">ArgoCD 同步到集群</span>
+                                                   │
+  问题: 不可追溯         问题: CI 有集群权限      Git = 唯一真实来源
+        容易出错               不够安全           ✓ 可审计可回滚</div>
+
+<table>
+  <tr><th>方式</th><th>自动化程度</th><th>可追溯性</th><th>安全性</th></tr>
+  <tr><td>手动部署</td><td>无</td><td>差</td><td>差</td></tr>
+  <tr><td>CI/CD</td><td>高</td><td>中等</td><td>中等（CI 需要集群权限）</td></tr>
+  <tr><td><strong>GitOps</strong></td><td>高</td><td><strong>强（Git 记录一切）</strong></td><td><strong>强（集群 Pull，无需外部权限）</strong></td></tr>
+</table>
+
+<h3>2. CI/CD 流水线基础</h3>
+<div class="diagram">完整 CI/CD 流程：
+
+  <span class="hl">CI（持续集成）</span>                          <span class="hl2">CD（持续部署）</span>
+  ┌─────────────────────────────┐      ┌──────────────────────┐
+  │                             │      │                      │
+  │  git push                   │      │  推送镜像到 Registry │
+  │    │                        │      │    │                  │
+  │    ▼                        │      │    ▼                  │
+  │  运行单元测试               │      │  更新 K8S YAML       │
+  │    │                        │      │    │                  │
+  │    ▼                        │      │    ▼                  │
+  │  代码检查(lint)             │  ──▶ │  kubectl apply       │
+  │    │                        │      │  或 ArgoCD 同步      │
+  │    ▼                        │      │    │                  │
+  │  构建 Docker 镜像           │      │    ▼                  │
+  │    │                        │      │  验证部署健康        │
+  │    ▼                        │      │                      │
+  │  镜像安全扫描(Trivy)        │      └──────────────────────┘
+  │                             │
+  └─────────────────────────────┘</div>
+
+<h4>GitHub Actions 示例</h4>
+<pre><code><span style="color:var(--text2)"># .github/workflows/deploy.yaml</span>
+<span style="color:var(--accent)">name:</span> Build and Deploy
+<span style="color:var(--accent)">on:</span>
+  <span style="color:var(--accent)">push:</span>
+    <span style="color:var(--accent)">branches:</span> [main]
+<span style="color:var(--accent)">jobs:</span>
+  <span style="color:var(--accent)">build:</span>
+    <span style="color:var(--accent)">runs-on:</span> ubuntu-latest
+    <span style="color:var(--accent)">steps:</span>
+    - <span style="color:var(--accent)">uses:</span> actions/checkout@v4
+    - <span style="color:var(--accent)">name:</span> Build Docker Image
+      <span style="color:var(--accent)">run:</span> |
+        docker build -t my-app:<span style="color:var(--green)">${{ github.sha }}</span> .   <span style="color:var(--text2)"># 用 git SHA 作为标签</span>
+        docker push my-registry/my-app:${{ github.sha }}
+    - <span style="color:var(--accent)">name:</span> Scan Image
+      <span style="color:var(--accent)">uses:</span> aquasecurity/trivy-action@master
+      <span style="color:var(--accent)">with:</span>
+        <span style="color:var(--accent)">image-ref:</span> my-registry/my-app:${{ github.sha }}
+    - <span style="color:var(--accent)">name:</span> Deploy to K8S
+      <span style="color:var(--accent)">run:</span> |
+        kubectl set image deployment/my-app \
+          app=my-registry/my-app:${{ github.sha }}</code></pre>
+
+<h3>3. 容器镜像最佳实践</h3>
+<table>
+  <tr><th>实践</th><th>原因</th></tr>
+  <tr><td><code>image: my-app:v1.2.3</code></td><td>语义化版本，清晰明确</td></tr>
+  <tr><td><code>image: my-app:a1b2c3d</code></td><td>Git SHA，精确对应代码</td></tr>
+  <tr><td><span style="color:var(--red)">image: my-app:latest</span></td><td><strong>不推荐！</strong>不确定实际版本，无法可靠回滚</td></tr>
+  <tr><td>使用 Trivy 扫描</td><td>发现已知安全漏洞（CVE）</td></tr>
+  <tr><td>多阶段构建</td><td>减小镜像体积，去除构建工具</td></tr>
+</table>
+<div class="callout warn">
+  <strong>永远不要在生产使用 <code>:latest</code> 标签！</strong>它不是固定版本，可能因为缓存导致新旧代码混跑，且无法回滚到"上一个 latest"。
+</div>
+
+<h3>4. 部署策略详解</h3>
+
+<h4>滚动更新（Rolling Update）— 默认策略</h4>
+<div class="diagram">maxSurge: 1        最多额外创建 1 个新 Pod
+maxUnavailable: 0  不允许有 Pod 不可用
+
+  时间 ──▶
+  旧 Pod:  [v1] [v1] [v1]
+  步骤1:   [v1] [v1] [v1] <span class="hl2">[v2]</span>     ← 多 1 个（maxSurge=1）
+  步骤2:   <span class="hl3">[停]</span> [v1] [v1] <span class="hl2">[v2]</span>     ← 停 1 个旧的
+  步骤3:   <span class="hl3">[停]</span> [v1] [v1] <span class="hl2">[v2] [v2]</span>
+  步骤4:   <span class="hl3">[停]</span> <span class="hl3">[停]</span> [v1] <span class="hl2">[v2] [v2]</span>
+  ....
+  最终:    <span class="hl2">[v2] [v2] [v2]</span>           ← 全部更新完，零停机</div>
+
+<h4>蓝绿发布（Blue/Green）</h4>
+<div class="diagram">同时存在两套完整环境，通过 Service 切换：
+
+  ┌─ Blue (当前生产) ─┐     ┌─ Green (新版本) ──┐
+  │ [v1] [v1] [v1]   │     │ <span class="hl2">[v2] [v2] [v2]</span>   │
+  └───────┬───────────┘     └────────┬──────────┘
+          │                          │
+     <span class="hl">Service ──────切换 selector──────▶</span>
+          │
+        用户
+
+  优点: 瞬间切换，可快速回滚
+  缺点: <span class="hl3">需要双倍资源</span></div>
+
+<h4>金丝雀发布（Canary）</h4>
+<div class="diagram">逐步将流量从旧版本切换到新版本：
+
+  阶段1:  <span class="hl3">95% 流量</span> → [v1][v1][v1]     <span class="hl2">5% 流量</span> → [v2]
+  阶段2:  <span class="hl3">70% 流量</span> → [v1][v1][v1]     <span class="hl2">30% 流量</span> → [v2]
+  阶段3:  <span class="hl3">30% 流量</span> → [v1]             <span class="hl2">70% 流量</span> → [v2][v2]
+  阶段4:                              <span class="hl2">100% 流量</span> → [v2][v2][v2]
+
+  ★ 每个阶段观察错误率和延迟，有问题立即回滚
+  通过 Istio / Nginx Ingress 的权重路由实现</div>
+
+<h4>四种策略对比</h4>
+<table>
+  <tr><th>策略</th><th>停机时间</th><th>资源消耗</th><th>回滚速度</th><th>风险控制</th></tr>
+  <tr><td>滚动更新</td><td>零</td><td>低</td><td>中等</td><td>中等</td></tr>
+  <tr><td>蓝绿发布</td><td>零</td><td><span style="color:var(--orange)">高（双倍）</span></td><td><strong>极快</strong></td><td>好</td></tr>
+  <tr><td>金丝雀发布</td><td>零</td><td>中等</td><td>快</td><td><strong>最好</strong></td></tr>
+  <tr><td>A/B 测试</td><td>零</td><td>中等</td><td>快</td><td>最好</td></tr>
+</table>
+
+<h3>5. GitOps 理念</h3>
+<div class="callout">
+  <strong>GitOps 核心原则：</strong>Git 仓库是集群状态的唯一真实来源（Single Source of Truth）。所有变更必须通过 Git（PR/MR），集群自动与 Git 同步。
+</div>
+<div class="diagram"><span class="hl">Push 模式</span>（传统 CI/CD）：     <span class="hl2">Pull 模式</span>（GitOps）：
+
+  CI Pipeline                   Git Repo (YAML)
+      │                              │
+      ▼                              │
+  kubectl apply ──▶ K8S         ArgoCD (集群内)
+                                     │
+  CI 需要集群凭证 ✗                    ▼
+  外部推送变更                   对比 Git vs 集群实际状态
+                                     │
+                                自动同步（无需外部凭证）✓</div>
+
+<h3>6. ArgoCD — GitOps 实践工具</h3>
+<div class="diagram">ArgoCD 工作流：
+
+  开发者                  Git Repo              ArgoCD              K8S Cluster
+    │                       │                     │                     │
+    │── git push ──────────▶│                     │                     │
+    │                       │                     │                     │
+    │                       │◄── 持续监控 ────────│                     │
+    │                       │                     │                     │
+    │                       │── 发现差异 ─────────▶│                     │
+    │                       │                     │── kubectl apply ──▶│
+    │                       │                     │                     │
+    │                       │                     │◄── 状态反馈 ────────│
+    │                       │                     │                     │
+    │◄───── 同步完成通知 ──────────────────────────│                     │</div>
+
+<h4>安装 ArgoCD</h4>
+<pre><code><span style="color:var(--text2)"># 安装 ArgoCD</span>
+kubectl create namespace argocd
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+
+<span style="color:var(--text2)"># 获取初始密码</span>
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+
+<span style="color:var(--text2)"># 访问 UI</span>
+kubectl port-forward svc/argocd-server -n argocd 8080:443</code></pre>
+
+<h4>Application CRD</h4>
+<pre><code><span style="color:var(--text2)"># argocd-app.yaml</span>
+<span style="color:var(--accent)">apiVersion:</span> argoproj.io/v1alpha1
+<span style="color:var(--accent)">kind:</span> Application
+<span style="color:var(--accent)">metadata:</span>
+  <span style="color:var(--accent)">name:</span> my-web-app
+  <span style="color:var(--accent)">namespace:</span> argocd
+<span style="color:var(--accent)">spec:</span>
+  <span style="color:var(--accent)">project:</span> default
+  <span style="color:var(--green)">source:</span>
+    <span style="color:var(--accent)">repoURL:</span> https://github.com/myorg/k8s-manifests.git
+    <span style="color:var(--accent)">targetRevision:</span> main
+    <span style="color:var(--accent)">path:</span> apps/my-web           <span style="color:var(--text2)"># Git 中 YAML 的路径</span>
+  <span style="color:var(--green)">destination:</span>
+    <span style="color:var(--accent)">server:</span> https://kubernetes.default.svc
+    <span style="color:var(--accent)">namespace:</span> production
+  <span style="color:var(--green)">syncPolicy:</span>
+    <span style="color:var(--accent)">automated:</span>                   <span style="color:var(--text2)"># 自动同步</span>
+      <span style="color:var(--accent)">prune:</span> true                <span style="color:var(--text2)"># Git 中删除的资源也自动删除</span>
+      <span style="color:var(--accent)">selfHeal:</span> true             <span style="color:var(--text2)"># 有人手动改了集群？自动修复回 Git 状态</span></code></pre>
+
+<h3>7. Kustomize 实战</h3>
+<p>Kustomize 用 <strong>base + overlays</strong> 的方式管理不同环境的 YAML 差异，无需模板语法：</p>
+<div class="diagram">目录结构：
+
+  k8s/
+  ├── <span class="hl">base/</span>                    ← 基础配置（所有环境共用）
+  │   ├── deployment.yaml
+  │   ├── service.yaml
+  │   └── kustomization.yaml
+  ├── <span class="hl2">overlays/dev/</span>            ← 开发环境差异
+  │   ├── kustomization.yaml
+  │   └── replica-patch.yaml   (replicas: 1)
+  └── <span class="hl3">overlays/prod/</span>           ← 生产环境差异
+      ├── kustomization.yaml
+      └── replica-patch.yaml   (replicas: 10)</div>
+
+<pre><code><span style="color:var(--text2)"># base/kustomization.yaml</span>
+<span style="color:var(--accent)">apiVersion:</span> kustomize.config.k8s.io/v1beta1
+<span style="color:var(--accent)">kind:</span> Kustomization
+<span style="color:var(--accent)">resources:</span>
+- deployment.yaml
+- service.yaml
+
+<span style="color:var(--text2)"># overlays/prod/kustomization.yaml</span>
+<span style="color:var(--accent)">apiVersion:</span> kustomize.config.k8s.io/v1beta1
+<span style="color:var(--accent)">kind:</span> Kustomization
+<span style="color:var(--accent)">resources:</span>
+- ../../base
+<span style="color:var(--accent)">patches:</span>
+- <span style="color:var(--accent)">path:</span> replica-patch.yaml
+<span style="color:var(--accent)">namespace:</span> production
+<span style="color:var(--accent)">images:</span>
+- <span style="color:var(--accent)">name:</span> my-app
+  <span style="color:var(--accent)">newTag:</span> v1.2.3
+
+<span style="color:var(--text2)"># 构建预览</span>
+kubectl kustomize overlays/prod/
+<span style="color:var(--text2)"># 直接部署</span>
+kubectl apply -k overlays/prod/</code></pre>
+
+<div class="callout tip">
+  <strong>Helm vs Kustomize：</strong>Helm 适合打包分发通用应用（如 Nginx、Prometheus），Kustomize 适合管理自己团队的应用在不同环境的差异。两者可以配合使用！
+</div>
+
+<h3>8. 全课程知识地图</h3>
+<div class="diagram">┌────────────────── K8S 知识全景 ──────────────────────┐
+│                                                      │
+│  <span class="hl">基础篇</span>                                            │
+│  ├── 1. K8S 概念与架构                                │
+│  ├── 2. Pod / Node / Cluster                         │
+│  ├── 3. Deployment / Service / Namespace             │
+│  ├── 4. YAML 实战 + Label + Probe + Resources        │
+│  ├── 5. 网络 + DNS + Ingress + Service Mesh          │
+│  └── 6. 存储 + ConfigMap + Secret                    │
+│                                                      │
+│  <span class="hl2">进阶篇</span>                                            │
+│  ├── 7. DaemonSet / StatefulSet / Job / CronJob      │
+│  ├── 8. HPA / VPA / ResourceQuota / LimitRange       │
+│  └── 9. RBAC / SecurityContext / PSS                 │
+│                                                      │
+│  <span class="hl3">工程化篇</span>                                          │
+│  ├── 10. Helm / Kustomize                            │
+│  ├── 11. Prometheus / Grafana / EFK / 告警            │
+│  └── 12. CI/CD / GitOps / ArgoCD / 部署策略          │
+└──────────────────────────────────────────────────────┘</div>
+
+<div class="quiz-section" id="quiz-12">
+  <h3>课后测验</h3>
+  <div id="quiz-container-12"></div>
+  <button class="quiz-btn" id="quiz-submit-12" onclick="submitQuiz(12)" disabled>提交答案</button>
+  <div class="quiz-result" id="quiz-result-12"></div>
+</div>
+
+
+
+
+<div id="graduation" style="display:none; text-align:center; padding:40px; margin:40px 0; background:var(--bg2); border-radius:var(--radius); border:2px solid var(--green);">
+  <h2 style="color:var(--green); font-size:32px;">K8S 完整教程全部完成！</h2>
+  <p style="font-size:18px; margin:16px 0;">你已经系统掌握了 Kubernetes 从入门到实战的核心知识：</p>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:left; max-width:600px; margin:20px auto; line-height:1.8; font-size:14px;">
+    <div>1. K8S 概念与架构</div><div>7. 工作负载进阶</div>
+    <div>2. Pod / Node / Cluster</div><div>8. 弹性伸缩与资源管理</div>
+    <div>3. Deployment / Service / NS</div><div>9. RBAC 与安全</div>
+    <div>4. YAML 实战</div><div>10. Helm 包管理</div>
+    <div>5. 网络与服务发现</div><div>11. 监控与日志</div>
+    <div>6. 存储与配置管理</div><div>12. CI/CD 与 GitOps</div>
+  </div>
+  <p style="color:var(--text2); margin-top:20px;">总得分: <span class="score-badge" id="final-score">0</span> / <span id="final-total">48</span></p>
+  <p style="color:var(--text2); margin-top:12px; font-size:14px;">下一步建议：用 minikube/kind 搭建本地集群，部署一个完整的微服务项目实战！</p>
+</div>
+
+<div class="nav-buttons">
+  <button class="nav-btn" onclick="goToLesson(11)">&larr; 上一课</button>
+  <span></span>
+</div>
+</div>
